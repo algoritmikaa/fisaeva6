@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Салон красоты 💅</title>
+<title>Салон красоты 💅 — макияж и образы</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -13,383 +13,488 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 12px;
+    padding: 14px;
     color: #4a3b52;
     background: linear-gradient(160deg, #ffe6f2 0%, #ece4ff 45%, #ddf2ff 100%);
     background-attachment: fixed;
-    overflow-x: hidden;
   }
 
   #game {
-    width: min(960px, 100%);
-    background: rgba(255, 255, 255, .72);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-radius: 28px;
-    border: 1px solid rgba(255, 255, 255, .8);
-    box-shadow: 0 24px 60px rgba(170, 110, 180, .25);
-    padding: 14px 16px 18px;
+    width: min(1080px, 100%);
+    background: rgba(255, 255, 255, .68);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, .85);
+    box-shadow: 0 26px 70px rgba(170, 110, 180, .28);
+    padding: 16px 18px 20px;
   }
 
-  /* ---------- HUD ---------- */
+  /* ---------- Шапка ---------- */
   .hud {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
-    font-size: .95rem;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 2px 6px 14px;
+  }
+  .brand {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #a2489c;
+    letter-spacing: -.3px;
+  }
+  .hint {
+    font-size: .8rem;
     font-weight: 600;
-    padding: 4px 6px 10px;
-  }
-  .hud-item {
-    background: rgba(255, 255, 255, .85);
-    border-radius: 14px;
-    padding: 7px 14px;
-    box-shadow: 0 4px 12px rgba(180, 140, 200, .18);
-    white-space: nowrap;
-  }
-  .hud-item b { color: #a2489c; font-size: 1.05rem; }
-  #lives { letter-spacing: 2px; font-size: 1.05rem; }
-
-  .timerbar {
-    height: 10px;
-    border-radius: 10px;
-    background: rgba(200, 180, 220, .35);
-    overflow: hidden;
-    margin-bottom: 14px;
-  }
-  .timerfill {
-    height: 100%;
-    width: 100%;
-    border-radius: 10px;
-    background: linear-gradient(90deg, #6fe0a4, #4fd1a5);
-    transition: width .1s linear, background .3s;
+    color: #9a86ab;
+    background: rgba(255, 255, 255, .8);
+    padding: 6px 12px;
+    border-radius: 12px;
   }
 
-  /* ---------- Layout ---------- */
+  /* ---------- Раскладка ---------- */
   .main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 18px;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    gap: 20px;
     align-items: start;
   }
-  @media (max-width: 720px) {
+  @media (max-width: 820px) {
     .main { grid-template-columns: 1fr; }
-    .stage svg { max-width: 190px !important; }
+    .stage svg { max-width: 300px; }
   }
 
-  /* ---------- Stage ---------- */
+  /* ---------- Сцена ---------- */
   .stage {
+    position: sticky;
+    top: 14px;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
+    justify-content: center;
   }
-
-  .bubble {
-    position: relative;
-    width: 100%;
-    background: #fff;
-    border-radius: 20px;
-    padding: 12px 14px;
-    box-shadow: 0 10px 26px rgba(170, 130, 190, .22);
-    border: 2px solid #ffd9ee;
-    font-size: .9rem;
-    line-height: 1.45;
-    animation: bubbleIn .35s cubic-bezier(.34, 1.56, .64, 1);
+  @media (max-width: 820px) {
+    .stage { position: static; }
   }
-  .bubble::after {
-    content: '';
-    position: absolute;
-    bottom: -11px;
-    left: 50%;
-    transform: translateX(-50%);
-    border: 10px solid transparent;
-    border-top-color: #fff;
-    border-bottom: 0;
-    filter: drop-shadow(0 2px 0 #ffd9ee);
-  }
-  @keyframes bubbleIn {
-    from { opacity: 0; transform: translateY(-8px) scale(.96); }
-    to   { opacity: 1; transform: none; }
-  }
-  .bubble-head {
-    font-weight: 800;
-    color: #b0489d;
-    margin-bottom: 6px;
-    font-size: .92rem;
-  }
-  .req {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 2px 0;
-    font-weight: 600;
-  }
-  .req i {
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    flex: 0 0 auto;
-    box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(0, 0, 0, .07);
-  }
-
   #client {
     width: 100%;
-    max-width: 265px;
+    max-width: 360px;
     height: auto;
-    filter: drop-shadow(0 16px 22px rgba(150, 110, 170, .22));
-    transform-origin: 50% 100%;
+    display: block;
+    border-radius: 28px;
+    filter: drop-shadow(0 20px 34px rgba(150, 110, 170, .28));
+    --hair: #a9744f;
+    --lip:  #cf8f86;
+    --eyeSh: #e3c3ac;
+    --blush: #ffb0b8;
+    --iris: #6b4423;
+    --brow: #7a4a2b;
+    --dress: #e6e2f5;
   }
-  #client.pop { animation: pop .45s cubic-bezier(.34, 1.56, .64, 1); }
-  @keyframes pop {
-    0%   { opacity: .2; transform: scale(.82) translateY(14px); }
-    100% { opacity: 1;  transform: scale(1) translateY(0); }
-  }
-  #client .hair, #client .lip, #client .eye { transition: fill .25s ease; }
+  #client .hair  { fill: var(--hair);  transition: fill .25s ease; }
+  #client .dress { fill: var(--dress); transition: fill .25s ease; }
+  #client .eyeSh { fill: var(--eyeSh); transition: fill .25s ease; }
+  #client .blush { fill: var(--blush); transition: fill .25s ease; }
+  #client .iris  { fill: var(--iris);  transition: fill .25s ease; }
+  #client .browL { stroke: var(--brow); transition: stroke .25s ease; }
+  #client .lipC  { fill: var(--lip);   transition: fill .25s ease; }
+  #client #blushG, #client #hlG { transition: opacity .25s ease; }
 
-  /* ---------- Panel ---------- */
-  .panel {
+  /* ---------- Панель ---------- */
+  .panel-wrap {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    min-width: 0;
   }
-  .pal {
-    background: rgba(255, 255, 255, .8);
-    border-radius: 18px;
-    padding: 11px 13px;
-    box-shadow: 0 6px 18px rgba(180, 140, 200, .14);
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
   }
-  .pal-title {
-    font-size: .82rem;
+  .act {
+    flex: 1 1 auto;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: .88rem;
     font-weight: 800;
-    letter-spacing: .4px;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, #ff7ab8, #a06bff);
+    box-shadow: 0 8px 20px rgba(175, 100, 220, .35);
+    transition: transform .12s, filter .2s;
+    white-space: nowrap;
+  }
+  .act:hover { filter: brightness(1.07); }
+  .act:active { transform: translateY(2px) scale(.99); }
+  .act.ghost {
+    background: #fff;
+    color: #a2489c;
+    box-shadow: 0 6px 16px rgba(180, 140, 200, .2);
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+    gap: 12px;
+    max-height: 640px;
+    overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: #e3c8f0 transparent;
+  }
+  .panel::-webkit-scrollbar { width: 8px; }
+  .panel::-webkit-scrollbar-thumb { background: #e3c8f0; border-radius: 8px; }
+  @media (max-width: 820px) {
+    .panel { max-height: none; overflow: visible; padding-right: 0; }
+  }
+
+  .sec {
+    background: rgba(255, 255, 255, .85);
+    border-radius: 18px;
+    padding: 12px 13px 13px;
+    box-shadow: 0 5px 16px rgba(180, 140, 200, .14);
+  }
+  .sec-title {
+    font-size: .73rem;
+    font-weight: 800;
+    letter-spacing: .6px;
     text-transform: uppercase;
     color: #9a6fb0;
-    margin-bottom: 9px;
+    margin-bottom: 10px;
   }
+
   .swatches {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
   }
   .sw {
-    width: 34px;
-    height: 34px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     border: none;
     cursor: pointer;
     background: var(--c);
-    box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .15), 0 3px 8px rgba(0, 0, 0, .12);
+    box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .16), 0 2px 6px rgba(0, 0, 0, .12);
     transition: transform .15s, box-shadow .15s;
-    position: relative;
+    padding: 0;
   }
-  .sw:hover { transform: scale(1.1); }
-  .sw.sel {
-    transform: scale(1.12);
-    box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--c), 0 4px 12px rgba(0, 0, 0, .18);
-  }
+  .sw:hover { transform: scale(1.14); }
   .sw:active { transform: scale(.94); }
-
-  .btn-done {
-    width: 100%;
-    padding: 16px;
-    border: none;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #ff7ab8, #a06bff);
-    color: #fff;
-    font-size: 1.08rem;
-    font-weight: 800;
-    letter-spacing: .5px;
-    font-family: inherit;
-    cursor: pointer;
-    box-shadow: 0 12px 26px rgba(175, 100, 220, .42);
-    transition: transform .12s, box-shadow .12s, filter .2s;
+  .sw.sel {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ff7ab8, 0 4px 12px rgba(0, 0, 0, .18);
   }
-  .btn-done:hover { filter: brightness(1.06); }
-  .btn-done:active { transform: translateY(2px) scale(.99); box-shadow: 0 6px 16px rgba(175, 100, 220, .4); }
-  .btn-done:disabled { opacity: .45; cursor: default; filter: grayscale(.4); }
-
-  /* ---------- Toast ---------- */
-  .toast {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(.7);
-    padding: 18px 32px;
-    border-radius: 22px;
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: #fff;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s, transform .35s cubic-bezier(.34, 1.56, .64, 1);
-    z-index: 60;
-    text-align: center;
-    white-space: nowrap;
-  }
-  .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  .toast.good { background: linear-gradient(135deg, #4fd1a5, #3aa8d8); box-shadow: 0 16px 40px rgba(60, 190, 170, .45); }
-  .toast.bad  { background: linear-gradient(135deg, #ff6b8a, #d64575); box-shadow: 0 16px 40px rgba(220, 80, 120, .45); }
-
-  /* ---------- Overlay ---------- */
-  .overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(90, 60, 110, .38);
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .3s;
-    z-index: 100;
-  }
-  .overlay.show { opacity: 1; pointer-events: auto; }
-
-  .card {
+  .sw.none {
     background: #fff;
-    border-radius: 28px;
-    padding: 34px 30px;
-    max-width: 400px;
-    width: 100%;
-    text-align: center;
-    box-shadow: 0 30px 70px rgba(120, 80, 150, .35);
-    transform: translateY(16px) scale(.96);
-    transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+    background-image: linear-gradient(45deg, transparent 44%, #e06b8b 44%, #e06b8b 56%, transparent 56%);
+    box-shadow: inset 0 0 0 2px #f0e6f5;
   }
-  .overlay.show .card { transform: none; }
+  .bgsw {
+    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .7), 0 2px 6px rgba(0, 0, 0, .12);
+  }
 
-  .logo { font-size: 3.2rem; margin-bottom: 4px; animation: float 2.6s ease-in-out infinite; }
-  @keyframes float {
-    0%, 100% { transform: translateY(0) rotate(-4deg); }
-    50%      { transform: translateY(-9px) rotate(4deg); }
-  }
-  .card h1 {
-    font-size: 1.65rem;
-    color: #a2489c;
-    margin-bottom: 12px;
-    letter-spacing: -.4px;
-  }
-  .card p {
-    font-size: .95rem;
-    line-height: 1.6;
-    color: #7b6b88;
-    margin-bottom: 22px;
-  }
-  .card p b { color: #a2489c; font-size: 1.15rem; }
-  #ovBtn {
-    width: 100%;
-    padding: 15px;
-    border: none;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #ff7ab8, #a06bff);
-    color: #fff;
-    font-size: 1.05rem;
-    font-weight: 800;
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    padding: 7px 11px;
+    border-radius: 11px;
+    border: 2px solid transparent;
+    background: #fff;
     font-family: inherit;
+    font-size: .76rem;
+    font-weight: 700;
+    color: #7b6b88;
     cursor: pointer;
-    box-shadow: 0 12px 26px rgba(175, 100, 220, .42);
-    transition: transform .12s, filter .2s;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .07);
+    transition: all .15s;
   }
-  #ovBtn:hover { filter: brightness(1.07); }
-  #ovBtn:active { transform: translateY(2px) scale(.99); }
+  .chip:hover { transform: translateY(-1px); }
+  .chip.on {
+    border-color: #ff7ab8;
+    color: #a2489c;
+    background: #fff0f7;
+    box-shadow: 0 4px 12px rgba(255, 122, 184, .28);
+  }
+
+  .rng {
+    width: 100%;
+    margin-top: 11px;
+    accent-color: #ff7ab8;
+    cursor: pointer;
+  }
+
+  .note {
+    font-size: .72rem;
+    color: #a292b0;
+    line-height: 1.5;
+    padding: 0 4px;
+  }
 </style>
 </head>
 <body>
 
 <div id="game">
   <div class="hud">
-    <div class="hud-item">💰 <b id="score">0</b></div>
-    <div class="hud-item">⭐ Ур. <b id="level">1</b></div>
-    <div class="hud-item" id="lives">❤️❤️❤️</div>
+    <div class="brand">💅 Салон красоты</div>
+    <div class="hint">Без правил и таймера — твори образ мечты!</div>
   </div>
 
-  <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
-
   <div class="main">
+    <!-- ================= СЦЕНА ================= -->
     <div class="stage">
-      <div class="bubble" id="bubble"></div>
+      <svg id="client" viewBox="0 0 320 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6f2"/><stop offset="1" stop-color="#e2dbff"/></linearGradient>
+          <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f7ee"/><stop offset="1" stop-color="#cfe6ff"/></linearGradient>
+          <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9d6"/><stop offset="1" stop-color="#fff6d9"/></linearGradient>
+          <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5dbff"/><stop offset="1" stop-color="#c9e4ff"/></linearGradient>
+          <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d3350"/><stop offset="1" stop-color="#6d4f7e"/></linearGradient>
+          <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3b8"/><stop offset="1" stop-color="#ffc8d6"/></linearGradient>
+        </defs>
 
-      <svg id="client" viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg">
-        <!-- волосы (задний слой) -->
-        <ellipse class="hair" cx="150" cy="160" rx="92" ry="102" fill="#a9744f"/>
+        <!-- фон -->
+        <rect id="bgRect" x="0" y="0" width="320" height="420" rx="28" fill="url(#bg0)"/>
 
-        <!-- шея -->
-        <rect x="132" y="222" width="36" height="62" rx="13" fill="#f2c3a6"/>
+        <!-- ============ ЗАДНИЕ ВОЛОСЫ ============ -->
+        <g id="hairBack">
+          <!-- 0: длинные волны -->
+          <g class="hs" data-style="0">
+            <path class="hair" d="M 160 70 C 92 70, 60 124, 66 192 C 70 250, 56 330, 46 412 L 274 412 C 264 330, 250 250, 254 192 C 260 124, 228 70, 160 70 Z"/>
+          </g>
+          <!-- 1: каре -->
+          <g class="hs" data-style="1">
+            <path class="hair" d="M 160 72 C 94 72, 62 124, 66 194 C 68 232, 64 268, 60 296 C 96 308, 128 310, 160 306 C 192 310, 224 308, 260 296 C 256 268, 252 232, 254 194 C 258 124, 226 72, 160 72 Z"/>
+          </g>
+          <!-- 2: пучок -->
+          <g class="hs" data-style="2">
+            <circle class="hair" cx="160" cy="58" r="34"/>
+            <path class="hair" d="M 160 76 C 102 76, 70 126, 74 194 C 76 226, 72 250, 68 272 C 96 284, 128 286, 160 284 C 192 286, 224 284, 252 272 C 248 250, 244 226, 246 194 C 250 126, 218 76, 160 76 Z"/>
+          </g>
+          <!-- 3: хвост -->
+          <g class="hs" data-style="3">
+            <path class="hair" d="M 160 76 C 104 76, 72 126, 76 194 C 78 224, 74 244, 70 262 C 98 272, 128 274, 160 272 C 192 274, 222 272, 250 262 C 246 244, 242 224, 244 194 C 248 126, 216 76, 160 76 Z"/>
+            <path class="hair" d="M 238 150 C 278 146, 306 186, 300 240 C 296 288, 274 322, 248 336 C 274 302, 282 258, 270 222 C 262 194, 250 168, 232 156 Z"/>
+          </g>
+          <!-- 4: кудри -->
+          <g class="hs" data-style="4">
+            <path class="hair" d="M 160 74 C 104 74, 72 122, 76 190 C 78 230, 74 260, 70 290 C 100 302, 130 304, 160 302 C 190 304, 220 302, 250 290 C 246 260, 242 230, 244 190 C 248 122, 216 74, 160 74 Z"/>
+            <circle class="hair" cx="74"  cy="150" r="30"/>
+            <circle class="hair" cx="62"  cy="200" r="28"/>
+            <circle class="hair" cx="60"  cy="250" r="26"/>
+            <circle class="hair" cx="68"  cy="298" r="24"/>
+            <circle class="hair" cx="246" cy="150" r="30"/>
+            <circle class="hair" cx="258" cy="200" r="28"/>
+            <circle class="hair" cx="260" cy="250" r="26"/>
+            <circle class="hair" cx="252" cy="298" r="24"/>
+          </g>
+        </g>
 
-        <!-- тело -->
-        <path d="M 58 360 Q 150 278 242 360 Z" fill="#e6e2f5"/>
-        <path d="M 128 302 Q 150 320 172 302" fill="none" stroke="#cfc7ea" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- ============ УШИ / ШЕЯ / ПЛАТЬЕ ============ -->
+        <ellipse cx="86"  cy="198" rx="11" ry="15" fill="#f7c9ae"/>
+        <ellipse cx="234" cy="198" rx="11" ry="15" fill="#f7c9ae"/>
 
-        <!-- лицо -->
-        <ellipse cx="150" cy="175" rx="70" ry="82" fill="#ffd9c0"/>
+        <rect x="142" y="248" width="36" height="82" rx="17" fill="#f7c9ae"/>
+
+        <path class="dress" d="M 60 420 C 66 350, 108 320, 160 318 C 212 320, 254 350, 260 420 Z"/>
+        <path d="M 132 320 Q 160 350 188 320" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- ============ ЛИЦО ============ -->
+        <path d="M 160 96 C 208 96, 236 132, 236 186 C 236 236, 202 274, 160 274 C 118 274, 84 236, 84 186 C 84 132, 112 96, 160 96 Z" fill="#ffd9c0"/>
 
         <!-- румяна -->
-        <ellipse cx="107" cy="207" rx="14" ry="8" fill="#ffb0b8" opacity="0.5"/>
-        <ellipse cx="193" cy="207" rx="14" ry="8" fill="#ffb0b8" opacity="0.5"/>
+        <g id="blushG">
+          <ellipse class="blush" cx="112" cy="214" rx="19" ry="12"/>
+          <ellipse class="blush" cx="208" cy="214" rx="19" ry="12"/>
+          <ellipse class="blush" cx="160" cy="248" rx="12" ry="6" opacity=".55"/>
+        </g>
 
-        <!-- тени -->
-        <ellipse class="eye" cx="120" cy="160" rx="17" ry="10" fill="#e3c3ac" opacity="0.92"/>
-        <ellipse class="eye" cx="180" cy="160" rx="17" ry="10" fill="#e3c3ac" opacity="0.92"/>
+        <!-- хайлайтер -->
+        <g id="hlG">
+          <ellipse cx="112" cy="196" rx="13" ry="6" fill="#fff"/>
+          <ellipse cx="208" cy="196" rx="13" ry="6" fill="#fff"/>
+          <ellipse cx="160" cy="206" rx="4"  ry="14" fill="#fff" opacity=".8"/>
+          <ellipse cx="160" cy="236" rx="7"  ry="3"  fill="#fff" opacity=".8"/>
+        </g>
+
+        <!-- тени для век -->
+        <ellipse class="eyeSh" cx="126" cy="180" rx="25" ry="14"/>
+        <ellipse class="eyeSh" cx="194" cy="180" rx="25" ry="14"/>
 
         <!-- глаза -->
-        <ellipse cx="120" cy="171" rx="13" ry="11" fill="#ffffff"/>
-        <ellipse cx="180" cy="171" rx="13" ry="11" fill="#ffffff"/>
-        <circle cx="120" cy="172" r="6" fill="#4a3b52"/>
-        <circle cx="180" cy="172" r="6" fill="#4a3b52"/>
-        <circle cx="122.5" cy="169" r="2.2" fill="#ffffff"/>
-        <circle cx="182.5" cy="169" r="2.2" fill="#ffffff"/>
+        <g>
+          <ellipse cx="126" cy="192" rx="19" ry="15" fill="#fffdfb"/>
+          <circle class="iris" cx="126" cy="193" r="12"/>
+          <circle cx="126" cy="193" r="5.5" fill="#2a2030"/>
+          <circle cx="121.5" cy="188" r="3.6" fill="#fff"/>
+          <circle cx="131" cy="198.5" r="2.2" fill="#fff" opacity=".75"/>
+          <path d="M 106 188 C 112 170, 140 170, 146 188" fill="none" stroke="#3b2f42" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M 108 184 L 101 179 M 105 189 L 97 186" stroke="#3b2f42" stroke-width="2.6" stroke-linecap="round"/>
 
-        <!-- ресницы -->
-        <path d="M 105 161 Q 120 150 135 161" fill="none" stroke="#4a3b52" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M 165 161 Q 180 150 195 161" fill="none" stroke="#4a3b52" stroke-width="2.6" stroke-linecap="round"/>
+          <ellipse cx="194" cy="192" rx="19" ry="15" fill="#fffdfb"/>
+          <circle class="iris" cx="194" cy="193" r="12"/>
+          <circle cx="194" cy="193" r="5.5" fill="#2a2030"/>
+          <circle cx="189.5" cy="188" r="3.6" fill="#fff"/>
+          <circle cx="199" cy="198.5" r="2.2" fill="#fff" opacity=".75"/>
+          <path d="M 174 188 C 180 170, 208 170, 214 188" fill="none" stroke="#3b2f42" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M 212 184 L 219 179 M 215 189 L 223 186" stroke="#3b2f42" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
+
+        <!-- брови -->
+        <path class="browL" d="M 104 160 Q 126 149 148 157" fill="none" stroke-width="4.5" stroke-linecap="round"/>
+        <path class="browL" d="M 172 157 Q 194 149 216 160" fill="none" stroke-width="4.5" stroke-linecap="round"/>
 
         <!-- нос -->
-        <path d="M 150 200 Q 144 214 152 217" fill="none" stroke="#e8a98a" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M 152 212 Q 160 222 168 212" fill="none" stroke="#e8ad92" stroke-width="2.4" stroke-linecap="round"/>
 
         <!-- губы -->
-        <path class="lip" d="M 126 232 Q 138 220 150 229 Q 162 220 174 232 Q 162 249 150 249 Q 138 249 126 232 Z" fill="#cf8f86"/>
+        <path class="lipC" d="M 136 244 C 143 232, 153 234, 160 240 C 167 234, 177 232, 184 244 Z"/>
+        <path class="lipC" d="M 136 244 C 146 262, 174 262, 184 244 Z"/>
+        <path d="M 136 244 Q 160 250 184 244" fill="none" stroke="rgba(60,30,40,.32)" stroke-width="1.8" stroke-linecap="round"/>
+        <ellipse cx="160" cy="251" rx="9" ry="4" fill="#fff" opacity=".3"/>
 
-        <!-- чёлка -->
-        <path class="hair" d="M 74 160 C 74 84 104 56 150 56 C 196 56 226 84 226 160 C 206 116 182 104 150 104 C 118 104 94 116 74 160 Z" fill="#a9744f"/>
+        <!-- ============ ПЕРЕДНИЕ ВОЛОСЫ ============ -->
+        <g id="hairFront">
+          <!-- 0: длинные -->
+          <g class="hs" data-style="0">
+            <path class="hair" d="M 84 176 C 84 116, 116 74, 160 74 C 204 74, 236 116, 236 176 C 226 138, 206 112, 178 106 C 172 126, 148 140, 112 146 C 100 148, 90 160, 84 176 Z"/>
+            <path class="hair" d="M 86 178 C 78 218, 80 262, 90 296 C 96 260, 94 216, 100 188 Z"/>
+            <path class="hair" d="M 234 178 C 242 218, 240 262, 230 296 C 224 260, 226 216, 220 188 Z"/>
+          </g>
+          <!-- 1: каре -->
+          <g class="hs" data-style="1">
+            <path class="hair" d="M 86 172 C 86 114, 118 74, 160 74 C 202 74, 234 114, 234 172 C 224 142, 198 124, 160 124 C 122 124, 96 142, 86 172 Z"/>
+          </g>
+          <!-- 2: пучок -->
+          <g class="hs" data-style="2">
+            <path class="hair" d="M 92 152 C 100 116, 126 92, 160 90 C 144 108, 116 126, 96 158 Z"/>
+            <path class="hair" d="M 228 152 C 220 116, 194 92, 160 90 C 176 108, 204 126, 224 158 Z"/>
+          </g>
+          <!-- 3: хвост -->
+          <g class="hs" data-style="3">
+            <path class="hair" d="M 86 174 C 88 112, 120 74, 160 74 C 200 74, 232 112, 232 174 C 222 140, 196 120, 164 118 C 150 136, 122 150, 86 174 Z"/>
+          </g>
+          <!-- 4: кудри -->
+          <g class="hs" data-style="4">
+            <path class="hair" d="M 88 156 C 88 106, 120 78, 160 78 C 200 78, 232 106, 232 156 C 218 132, 192 126, 160 126 C 128 126, 102 132, 88 156 Z"/>
+            <circle class="hair" cx="118" cy="122" r="24"/>
+            <circle class="hair" cx="160" cy="104" r="26"/>
+            <circle class="hair" cx="202" cy="122" r="24"/>
+            <circle class="hair" cx="94"  cy="152" r="18"/>
+            <circle class="hair" cx="226" cy="152" r="18"/>
+          </g>
+        </g>
+
+        <!-- ============ АКСЕССУАРЫ ============ -->
+        <g id="accEarrings">
+          <line x1="86"  y1="212" x2="86"  y2="226" stroke="#e8c46a" stroke-width="2.4"/>
+          <circle cx="86"  cy="231" r="6.5" fill="#f5c542"/>
+          <circle cx="86"  cy="231" r="3"   fill="#fff3b8"/>
+          <line x1="234" y1="212" x2="234" y2="226" stroke="#e8c46a" stroke-width="2.4"/>
+          <circle cx="234" cy="231" r="6.5" fill="#f5c542"/>
+          <circle cx="234" cy="231" r="3"   fill="#fff3b8"/>
+        </g>
+
+        <g id="accBow">
+          <path d="M 238 100 L 264 86 L 264 116 Z" fill="#ff7ab8"/>
+          <path d="M 238 100 L 212 86 L 212 116 Z" fill="#ff7ab8"/>
+          <circle cx="238" cy="100" r="7.5" fill="#ff9ccb"/>
+        </g>
+
+        <g id="accTiara">
+          <path d="M 120 104 Q 160 72 200 104" fill="none" stroke="#f5c542" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="160" cy="82" r="6"   fill="#ffe27a"/>
+          <circle cx="132" cy="96" r="4.5" fill="#ffe27a"/>
+          <circle cx="188" cy="96" r="4.5" fill="#ffe27a"/>
+        </g>
+
+        <g id="accGlasses">
+          <rect x="102" y="176" width="50" height="36" rx="14" fill="rgba(255,255,255,.25)" stroke="#3b2f42" stroke-width="3"/>
+          <rect x="168" y="176" width="50" height="36" rx="14" fill="rgba(255,255,255,.25)" stroke="#3b2f42" stroke-width="3"/>
+          <path d="M 152 192 L 168 192 M 102 188 L 88 184 M 218 188 L 232 184" fill="none" stroke="#3b2f42" stroke-width="3" stroke-linecap="round"/>
+        </g>
       </svg>
     </div>
 
-    <div class="panel">
-      <div class="pal">
-        <div class="pal-title">💇‍♀️ Волосы</div>
-        <div class="swatches" id="hairSw"></div>
+    <!-- ================= ПАНЕЛЬ ================= -->
+    <div class="panel-wrap">
+      <div class="actions">
+        <button class="act" id="randomBtn">🎲 Случайный образ</button>
+        <button class="act ghost" id="resetBtn">♻️ Сбросить</button>
       </div>
-      <div class="pal">
-        <div class="pal-title">💄 Помада</div>
-        <div class="swatches" id="lipSw"></div>
+
+      <div class="panel">
+        <div class="sec">
+          <div class="sec-title">💇‍♀️ Причёска</div>
+          <div class="chips" id="styleChips"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🎨 Цвет волос</div>
+          <div class="swatches" id="hairSw"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">👁️ Цвет глаз</div>
+          <div class="swatches" id="irisSw"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">💜 Тени для век</div>
+          <div class="swatches" id="shadowSw"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">💄 Помада</div>
+          <div class="swatches" id="lipSw"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🌸 Румяна / пудра</div>
+          <div class="swatches" id="blushSw"></div>
+          <input type="range" id="blushRange" class="rng" min="0" max="100" value="45">
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">✨ Хайлайтер</div>
+          <input type="range" id="hlRange" class="rng" min="0" max="100" value="40">
+          <div class="note">Сияние на скулах, носу и над губой</div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🤎 Брови</div>
+          <div class="swatches" id="browSw"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">👗 Платье</div>
+          <div class="swatches" id="dressSw"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🖼️ Фон</div>
+          <div class="swatches" id="bgSw"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">💎 Аксессуары</div>
+          <div class="chips">
+            <button class="chip" data-acc="earrings">Серьги</button>
+            <button class="chip" data-acc="bow">Бант</button>
+            <button class="chip" data-acc="tiara">Диадема</button>
+            <button class="chip" data-acc="glasses">Очки</button>
+          </div>
+        </div>
       </div>
-      <div class="pal">
-        <div class="pal-title">👁️ Тени</div>
-        <div class="swatches" id="eyeSw"></div>
-      </div>
-      <button class="btn-done" id="doneBtn">Готово! ✨</button>
+
+      <div class="note">Совет: сочетания цветов подбирай на глаз — здесь нет «правильных» ответов 💖</div>
     </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<div class="overlay show" id="overlay">
-  <div class="card">
-    <div class="logo">💅</div>
-    <h1 id="ovTitle">Салон красоты</h1>
-    <p id="ovText">
-      Клиент приходит со своими пожеланиями.<br>
-      Подбери <b>волосы</b>, <b>помаду</b> и <b>тени</b>,<br>
-      и нажми «Готово!»<br><br>
-      ❤️ 3 жизни · ⏱ время на каждого клиента
-    </p>
-    <button id="ovBtn">Начать смену</button>
   </div>
 </div>
 
@@ -399,305 +504,253 @@
 
   /* ====================== ПАЛИТРЫ ====================== */
   const HAIR = [
-    { n: 'Блонд',     c: '#f0d264' },
-    { n: 'Русый',     c: '#a9744f' },
-    { n: 'Рыжий',     c: '#e2703a' },
-    { n: 'Чёрный',    c: '#2f2a33' },
-    { n: 'Розовый',   c: '#ff7ab8' },
-    { n: 'Голубой',   c: '#5cb8ff' },
-    { n: 'Сиреневый', c: '#a06bff' },
-    { n: 'Мятный',    c: '#4fd1a5' }
-  ];
-  const LIPS = [
-    { n: 'Нюд',        c: '#cf8f86' },
-    { n: 'Красный',    c: '#d81b45' },
-    { n: 'Розовый',    c: '#ff86ad' },
-    { n: 'Коралловый', c: '#ff6a4d' },
-    { n: 'Сиреневый',  c: '#9b6bd6' },
-    { n: 'Ягодный',    c: '#8d1f4e' }
-  ];
-  const EYES = [
-    { n: 'Нюд',       c: '#e3c3ac' },
-    { n: 'Голубой',   c: '#6ec6ff' },
-    { n: 'Зелёный',   c: '#6fe0a4' },
-    { n: 'Розовый',   c: '#ffa8d4' },
-    { n: 'Золотой',   c: '#f5c542' },
-    { n: 'Сиреневый', c: '#b18bff' }
+    { n: 'Платина',   c: '#f2e6cf' }, { n: 'Блонд',      c: '#f0d264' },
+    { n: 'Медовый',   c: '#d9a45b' }, { n: 'Русый',      c: '#a9744f' },
+    { n: 'Каштан',    c: '#7a4a2b' }, { n: 'Шоколад',    c: '#4e2f22' },
+    { n: 'Чёрный',    c: '#241f26' }, { n: 'Пепельный',  c: '#9aa0b5' },
+    { n: 'Красный',   c: '#c0392b' }, { n: 'Розовый',    c: '#ff7ab8' },
+    { n: 'Сиреневый', c: '#a06bff' }, { n: 'Голубой',    c: '#5cb8ff' },
+    { n: 'Мятный',    c: '#4fd1a5' }, { n: 'Изумруд',    c: '#2e8b6f' },
+    { n: 'Фуксия',    c: '#e0338a' }, { n: 'Лаванда',    c: '#c9b6ff' }
   ];
 
-  /* ====================== ЭЛЕМЕНТЫ ====================== */
+  const LIP = [
+    { n: 'Нюд',        c: '#cf8f86' }, { n: 'Пудровый',  c: '#e0a3a8' },
+    { n: 'Розовый',    c: '#ff86ad' }, { n: 'Фуксия',    c: '#e0338a' },
+    { n: 'Красный',    c: '#d81b45' }, { n: 'Бордовый',  c: '#8d1f4e' },
+    { n: 'Коралл',     c: '#ff6a4d' }, { n: 'Оранжевый', c: '#ff8a3d' },
+    { n: 'Сиреневый',  c: '#9b6bd6' }, { n: 'Ягодный',   c: '#b02a6b' },
+    { n: 'Коричневый', c: '#8a4b3a' }, { n: 'Прозрачный',c: '#e8b8b8' }
+  ];
+
+  const SHADOW = [
+    { n: 'Нюд',        c: '#e3c3ac' }, { n: 'Розовый',   c: '#ffa8d4' },
+    { n: 'Сиреневый',  c: '#b18bff' }, { n: 'Голубой',   c: '#6ec6ff' },
+    { n: 'Мятный',     c: '#6fe0a4' }, { n: 'Золотой',   c: '#f5c542' },
+    { n: 'Медный',     c: '#d98150' }, { n: 'Смоки',     c: '#6b5b78' },
+    { n: 'Изумруд',    c: '#2f9e7a' }, { n: 'Фуксия',    c: '#e05fa8' },
+    { n: 'Лаванда',    c: '#c9b6ff' }, { n: 'Без теней', c: 'transparent' }
+  ];
+
+  const BLUSH = [
+    { n: 'Розовый',      c: '#ffb0b8' }, { n: 'Персиковый', c: '#ffc2a1' },
+    { n: 'Коралл',       c: '#ff9d8a' }, { n: 'Лиловый',    c: '#d9a8e0' },
+    { n: 'Светло-розовый', c: '#ffd6e0' }, { n: 'Терракот', c: '#e0866b' },
+    { n: 'Пудровый',     c: '#f0c8c8' }, { n: 'Золотистый', c: '#f0cf9a' },
+    { n: 'Без румян',    c: 'transparent' }
+  ];
+
+  const IRIS = [
+    { n: 'Карие',        c: '#6b4423' }, { n: 'Тёмно-карие', c: '#3d2412' },
+    { n: 'Зелёные',      c: '#4e8f52' }, { n: 'Голубые',     c: '#5aa9e6' },
+    { n: 'Серые',        c: '#8a9aa8' }, { n: 'Янтарные',    c: '#c98a2e' },
+    { n: 'Фиолетовые',   c: '#8a6bd1' }, { n: 'Бирюзовые',   c: '#2fb3a8' },
+    { n: 'Розовые',      c: '#e07aa8' }, { n: 'Золотые',     c: '#d4a017' }
+  ];
+
+  const BROW = [
+    { n: 'Тёмные',    c: '#3a2d3f' }, { n: 'Коричневые', c: '#7a4a2b' },
+    { n: 'Русые',     c: '#a9744f' }, { n: 'Светлые',    c: '#d3b48f' },
+    { n: 'Рыжие',     c: '#c06a30' }, { n: 'Розовые',    c: '#ff7ab8' }
+  ];
+
+  const DRESS = [
+    { n: 'Лавандовый', c: '#e6e2f5' }, { n: 'Розовый',    c: '#ffd6e0' },
+    { n: 'Жёлтый',     c: '#ffe9b8' }, { n: 'Голубой',    c: '#c9e8ff' },
+    { n: 'Мятный',     c: '#d7f5e3' }, { n: 'Сиреневый',  c: '#f3d1ff' },
+    { n: 'Персиковый', c: '#ffc9b8' }, { n: 'Чёрный',     c: '#2f2a33' },
+    { n: 'Красный',    c: '#c0392b' }
+  ];
+
+  const BG = [
+    { id: 'bg0', n: 'Розовый закат', css: 'linear-gradient(135deg,#ffe6f2,#e2dbff)' },
+    { id: 'bg1', n: 'Свежесть',      css: 'linear-gradient(135deg,#d9f7ee,#cfe6ff)' },
+    { id: 'bg2', n: 'Персик',        css: 'linear-gradient(135deg,#ffe9d6,#fff6d9)' },
+    { id: 'bg3', n: 'Лаванда',       css: 'linear-gradient(135deg,#e5dbff,#c9e4ff)' },
+    { id: 'bg4', n: 'Вечер',         css: 'linear-gradient(135deg,#3d3350,#6d4f7e)' },
+    { id: 'bg5', n: 'Золото',        css: 'linear-gradient(135deg,#ffe3b8,#ffc8d6)' }
+  ];
+
+  const STYLES = ['Длинные волны', 'Каре', 'Пучок', 'Хвост', 'Кудри'];
+
+  /* ====================== DOM ====================== */
   const $ = (id) => document.getElementById(id);
-  const elScore    = $('score');
-  const elLevel    = $('level');
-  const elLives    = $('lives');
-  const elTimer    = $('timerFill');
-  const elBubble   = $('bubble');
-  const elClient   = $('client');
-  const elDone     = $('doneBtn');
-  const elToast    = $('toast');
-  const elOverlay  = $('overlay');
-  const elOvTitle  = $('ovTitle');
-  const elOvText   = $('ovText');
-  const elOvBtn    = $('ovBtn');
+  const svg       = $('client');
+  const bgRect    = $('bgRect');
+  const blushG    = $('blushG');
+  const hlG       = $('hlG');
+  const styleChips= $('styleChips');
+  const hairSw    = $('hairSw');
+  const irisSw    = $('irisSw');
+  const shadowSw  = $('shadowSw');
+  const lipSw     = $('lipSw');
+  const blushSw   = $('blushSw');
+  const browSw    = $('browSw');
+  const dressSw   = $('dressSw');
+  const bgSw      = $('bgSw');
+  const blushRange= $('blushRange');
+  const hlRange   = $('hlRange');
 
-  const hairSw = $('hairSw');
-  const lipSw  = $('lipSw');
-  const eyeSw  = $('eyeSw');
+  /* ====================== СОСТОЯНИЕ ====================== */
+  const DEFAULTS = {
+    style: 0,
+    hair: 3, lip: 0, shadow: 0, blush: 0, iris: 0, brow: 1, dress: 0, bg: 0,
+    blushInt: 45, hlInt: 40,
+    acc: { earrings: false, bow: false, tiara: false, glasses: false }
+  };
+
+  const state = JSON.parse(JSON.stringify(DEFAULTS));
 
   const rnd = (n) => Math.floor(Math.random() * n);
 
-  /* ====================== СОСТОЯНИЕ ====================== */
-  const state = {
-    score: 0,
-    level: 1,
-    lives: 3,
-    streak: 0,
-    hair: 1, lips: 0, eyes: 0,       // текущий образ
-    tHair: 4, tLips: 1, tEyes: 1,    // желаемый образ
-    time: 0, maxTime: 0,
-    running: false,
-    busy: false
-  };
+  /* ====================== ПОСТРОЕНИЕ UI ====================== */
+  const GRIDS = [
+    ['hair',   hairSw,   HAIR],
+    ['lip',    lipSw,    LIP],
+    ['shadow', shadowSw, SHADOW],
+    ['blush',  blushSw,  BLUSH],
+    ['iris',   irisSw,   IRIS],
+    ['brow',   browSw,   BROW],
+    ['dress',  dressSw,  DRESS]
+  ];
 
-  /* ====================== СВАТЧИ ====================== */
-  function buildSwatches(container, list, key) {
-    container.innerHTML = '';
+  function buildSwatches(el, list, key) {
+    el.innerHTML = '';
     list.forEach((item, i) => {
       const b = document.createElement('button');
-      b.className = 'sw';
       b.type = 'button';
-      b.style.setProperty('--c', item.c);
+      b.className = 'sw' + (item.c === 'transparent' ? ' none' : '');
+      if (item.c !== 'transparent') b.style.setProperty('--c', item.c);
       b.title = item.n;
       b.setAttribute('aria-label', item.n);
-      b.addEventListener('click', () => {
-        if (!state.running || state.busy) return;
-        state[key] = i;
-        render();
-      });
-      container.appendChild(b);
+      b.addEventListener('click', () => { state[key] = i; applyAll(); });
+      el.appendChild(b);
     });
   }
 
-  function syncSel(container, index) {
-    Array.from(container.children).forEach((b, i) => {
-      b.classList.toggle('sel', i === index);
+  function buildBgSwatches() {
+    bgSw.innerHTML = '';
+    BG.forEach((item, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sw bgsw';
+      b.style.background = item.css;
+      b.title = item.n;
+      b.setAttribute('aria-label', item.n);
+      b.addEventListener('click', () => { state.bg = i; applyAll(); });
+      bgSw.appendChild(b);
     });
   }
 
-  /* ====================== ОТРИСОВКА ====================== */
-  function render() {
-    document.querySelectorAll('#client .hair').forEach(e => e.setAttribute('fill', HAIR[state.hair].c));
-    document.querySelectorAll('#client .lip').forEach(e => e.setAttribute('fill', LIPS[state.lips].c));
-    document.querySelectorAll('#client .eye').forEach(e => e.setAttribute('fill', EYES[state.eyes].c));
-
-    syncSel(hairSw, state.hair);
-    syncSel(lipSw, state.lips);
-    syncSel(eyeSw, state.eyes);
+  function buildStyleChips() {
+    styleChips.innerHTML = '';
+    STYLES.forEach((name, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = name;
+      b.addEventListener('click', () => { state.style = i; applyAll(); });
+      styleChips.appendChild(b);
+    });
   }
 
-  function renderRequest() {
-    const h = HAIR[state.tHair], l = LIPS[state.tLips], e = EYES[state.tEyes];
-    elBubble.innerHTML =
-      '<div class="bubble-head">Хочу образ мечты! ✨</div>' +
-      '<div class="req"><i style="background:' + h.c + '"></i>Волосы — «' + h.n + '»</div>' +
-      '<div class="req"><i style="background:' + l.c + '"></i>Помада — «' + l.n + '»</div>' +
-      '<div class="req"><i style="background:' + e.c + '"></i>Тени — «' + e.n + '»</div>';
-    elBubble.style.animation = 'none';
-    void elBubble.offsetWidth;
-    elBubble.style.animation = '';
+  /* ====================== ПРИМЕНЕНИЕ ОБРАЗА ====================== */
+  function applyAll() {
+    svg.style.setProperty('--hair',  HAIR[state.hair].c);
+    svg.style.setProperty('--lip',   LIP[state.lip].c);
+    svg.style.setProperty('--eyeSh', SHADOW[state.shadow].c);
+    svg.style.setProperty('--blush', BLUSH[state.blush].c);
+    svg.style.setProperty('--iris',  IRIS[state.iris].c);
+    svg.style.setProperty('--brow',  BROW[state.brow].c);
+    svg.style.setProperty('--dress', DRESS[state.dress].c);
+
+    blushG.style.opacity = (state.blushInt / 100) * 0.85;
+    hlG.style.opacity    = (state.hlInt   / 100) * 0.85;
+
+    // причёска
+    document.querySelectorAll('.hs').forEach(g => {
+      g.style.display = (+g.dataset.style === state.style) ? '' : 'none';
+    });
+
+    // аксессуары
+    $('accEarrings').style.display = state.acc.earrings ? '' : 'none';
+    $('accBow').style.display      = state.acc.bow      ? '' : 'none';
+    $('accTiara').style.display    = state.acc.tiara    ? '' : 'none';
+    $('accGlasses').style.display  = state.acc.glasses  ? '' : 'none';
+
+    // фон
+    bgRect.setAttribute('fill', 'url(#' + BG[state.bg].id + ')');
+
+    syncUI();
   }
 
-  function updateHUD() {
-    elScore.textContent = state.score;
-    elLevel.textContent = state.level;
-    elLives.textContent =
-      '❤️'.repeat(Math.max(0, state.lives)) +
-      '🖤'.repeat(Math.max(0, 3 - state.lives));
+  /* ====================== СИНХРОНИЗАЦИЯ ВЫДЕЛЕНИЙ ====================== */
+  function syncUI() {
+    GRIDS.forEach(([key, el]) => {
+      Array.from(el.children).forEach((c, i) => c.classList.toggle('sel', i === state[key]));
+    });
+    Array.from(styleChips.children).forEach((c, i) => c.classList.toggle('on', i === state.style));
+    Array.from(bgSw.children).forEach((c, i) => c.classList.toggle('on', i === state.bg));
+    document.querySelectorAll('[data-acc]').forEach(b => {
+      b.classList.toggle('on', !!state.acc[b.dataset.acc]);
+    });
+    blushRange.value = state.blushInt;
+    hlRange.value    = state.hlInt;
   }
 
-  function updateTimer() {
-    const p = state.maxTime > 0 ? Math.max(0, state.time / state.maxTime) : 0;
-    elTimer.style.width = (p * 100).toFixed(1) + '%';
-    if (p > 0.5)      elTimer.style.background = 'linear-gradient(90deg,#6fe0a4,#4fd1a5)';
-    else if (p > 0.25) elTimer.style.background = 'linear-gradient(90deg,#ffd166,#ffab3d)';
-    else               elTimer.style.background = 'linear-gradient(90deg,#ff6b8a,#e03060)';
+  /* ====================== ДЕЙСТВИЯ ====================== */
+  function randomize() {
+    state.style  = rnd(STYLES.length);
+    state.hair   = rnd(HAIR.length);
+    state.lip    = rnd(LIP.length);
+    state.shadow = rnd(SHADOW.length);
+    state.blush  = rnd(BLUSH.length - 1);   // без «прозрачных» румян
+    state.iris   = rnd(IRIS.length);
+    state.brow   = rnd(BROW.length);
+    state.dress  = rnd(DRESS.length);
+    state.bg     = rnd(BG.length);
+
+    state.blushInt = 30 + rnd(55);
+    state.hlInt    = 20 + rnd(60);
+
+    state.acc.earrings = Math.random() < 0.5;
+    state.acc.bow      = Math.random() < 0.35;
+    state.acc.tiara    = Math.random() < 0.3;
+    state.acc.glasses  = Math.random() < 0.2;
+
+    applyAll();
   }
 
-  /* ====================== ТОСТ ====================== */
-  let toastTimer = null;
-  function showToast(text, kind) {
-    clearTimeout(toastTimer);
-    elToast.textContent = text;
-    elToast.className = 'toast show ' + kind;
-    toastTimer = setTimeout(() => { elToast.className = 'toast ' + kind; }, 1150);
-  }
-
-  /* ====================== ИГРОВОЙ ЦИКЛ ====================== */
-  let lastT = performance.now();
-
-  function loop(now) {
-    const dt = Math.min(0.12, (now - lastT) / 1000);
-    lastT = now;
-
-    if (state.running) {
-      state.time -= dt;
-      if (state.time <= 0) {
-        state.time = 0;
-        updateTimer();
-        timeOut();
-      } else {
-        updateTimer();
-      }
-    }
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
-
-  /* ====================== КЛИЕНТЫ ====================== */
-  function newClient() {
-    state.hair = rnd(HAIR.length);
-    state.lips = rnd(LIPS.length);
-    state.eyes = rnd(EYES.length);
-
-    // желаемый образ: минимум 2 отличия
-    let th, tl, te, diff;
-    do {
-      th = rnd(HAIR.length);
-      tl = rnd(LIPS.length);
-      te = rnd(EYES.length);
-      diff = (th !== state.hair ? 1 : 0) +
-             (tl !== state.lips ? 1 : 0) +
-             (te !== state.eyes ? 1 : 0);
-    } while (diff < 2);
-
-    state.tHair = th;
-    state.tLips = tl;
-    state.tEyes = te;
-
-    state.maxTime = Math.max(13, 32 - (state.level - 1) * 2);
-    state.time = state.maxTime;
-    state.running = true;
-    state.busy = false;
-
-    elDone.disabled = false;
-    render();
-    renderRequest();
-    updateTimer();
-
-    elClient.classList.remove('pop');
-    void elClient.offsetWidth;
-    elClient.classList.add('pop');
-  }
-
-  function timeOut() {
-    if (!state.running) return;
-    state.running = false;
-    state.busy = true;
-    state.lives--;
-    state.streak = 0;
-    updateHUD();
-    showToast('Клиент ушёл недовольным 😢', 'bad');
-
-    setTimeout(() => {
-      if (state.lives <= 0) {
-        gameOver();
-      } else {
-        newClient();
-      }
-    }, 1250);
-  }
-
-  function check() {
-    if (!state.running || state.busy) return;
-
-    state.running = false;
-    state.busy = true;
-    elDone.disabled = true;
-
-    let correct = 0;
-    if (state.hair === state.tHair) correct++;
-    if (state.lips === state.tLips) correct++;
-    if (state.eyes === state.tEyes) correct++;
-
-    if (correct === 3) {
-      const bonus = 100 + Math.round(state.time * 5) + state.level * 10;
-      state.score += bonus;
-      state.streak++;
-      if (state.streak % 3 === 0) state.level++;
-      updateHUD();
-      showToast('Идеально! +' + bonus + ' 💖', 'good');
-      setTimeout(newClient, 1150);
-    } else {
-      state.lives--;
-      state.streak = 0;
-      updateHUD();
-      showToast(
-        correct === 0 ? 'Совсем не то... 😖' : 'Только ' + correct + ' из 3 😕',
-        'bad'
-      );
-      setTimeout(() => {
-        if (state.lives <= 0) gameOver();
-        else newClient();
-      }, 1250);
-    }
-  }
-
-  /* ====================== КОНЕЦ ИГРЫ ====================== */
-  function gameOver() {
-    state.running = false;
-    state.busy = true;
-    elDone.disabled = true;
-
-    elOvTitle.textContent = 'Смена окончена!';
-    elOvText.innerHTML =
-      'Ваш заработок: <b>' + state.score + '</b> 💰<br>' +
-      'Достигнут уровень: <b>' + state.level + '</b> ⭐<br><br>' +
-      (state.score >= 1500 ? 'Вы — звезда бьюти-индустрии! 🌟' :
-       state.score >= 700  ? 'Отличная работа! 💖' :
-                             'Ещё потренируемся? 😊');
-    elOvBtn.textContent = 'Ещё раз';
-    elOverlay.classList.add('show');
-  }
-
-  /* ====================== СТАРТ ====================== */
-  function startGame() {
-    state.score = 0;
-    state.level = 1;
-    state.lives = 3;
-    state.streak = 0;
-    state.busy = false;
-    state.hair = 1; state.lips = 0; state.eyes = 0;
-
-    updateHUD();
-    elOverlay.classList.remove('show');
-    newClient();
+  function resetLook() {
+    Object.assign(state, JSON.parse(JSON.stringify(DEFAULTS)));
+    applyAll();
   }
 
   /* ====================== ИНИЦИАЛИЗАЦИЯ ====================== */
-  buildSwatches(hairSw, HAIR, 'hair');
-  buildSwatches(lipSw,  LIPS, 'lips');
-  buildSwatches(eyeSw,  EYES, 'eyes');
+  GRIDS.forEach(([key, el, list]) => buildSwatches(el, list, key));
+  buildBgSwatches();
+  buildStyleChips();
 
-  render();
-  renderRequest();
-  updateHUD();
-  updateTimer();
-
-  elDone.addEventListener('click', check);
-  elOvBtn.addEventListener('click', startGame);
-
-  // горячие клавиши: Enter / Space — «Готово»
-  document.addEventListener('keydown', (e) => {
-    if (e.code === 'Enter' || e.code === 'Space') {
-      if (elOverlay.classList.contains('show')) {
-        e.preventDefault();
-        startGame();
-      } else {
-        e.preventDefault();
-        check();
-      }
-    }
+  document.querySelectorAll('[data-acc]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.acc[b.dataset.acc] = !state.acc[b.dataset.acc];
+      applyAll();
+    });
   });
+
+  blushRange.addEventListener('input', (e) => {
+    state.blushInt = +e.target.value;
+    applyAll();
+  });
+  hlRange.addEventListener('input', (e) => {
+    state.hlInt = +e.target.value;
+    applyAll();
+  });
+
+  $('randomBtn').addEventListener('click', randomize);
+  $('resetBtn').addEventListener('click', resetLook);
+
+  applyAll();
 })();
 </script>
 </body>
