@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Салон красоты v3.0 — Свободный режим</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px; color: #4a3b52;
+    background: linear-gradient(160deg, #ffe6f2 0%, #ece4ff 45%, #ddf2ff 100%);
+    background-attachment: fixed;
+  }
+
+  #game {
+    width: min(1120px, 100%);
+    background: rgba(255, 255, 255, .72);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-radius: 30px; border: 1px solid rgba(255, 255, 255, .85);
+    box-shadow: 0 26px 70px rgba(170, 110, 180, .28);
+    padding: 16px 18px 20px;
+  }
+
+  .hud {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; padding: 2px 6px 14px;
+  }
+  .brand { font-size: 1.28rem; font-weight: 800; color: #a2489c; }
+  .vbadge {
+    font-size: .75rem; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, #2e8b6f, #4fd1a5);
+    padding: 7px 14px; border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(60, 200, 150, .35);
+    letter-spacing: .5px;
+  }
+
+  /* ---- Отладочная табличка при загрузке ---- */
+  .version-popup {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(40, 20, 60, .55);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    transition: opacity .35s;
+  }
+  .version-popup.hide { opacity: 0; pointer-events: none; }
+  .version-card {
+    background: #fff; border-radius: 26px; padding: 30px 28px;
+    max-width: 420px; width: 100%; text-align: center;
+    box-shadow: 0 30px 70px rgba(120, 80, 150, .4);
+    animation: popIn .4s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  @keyframes popIn {
+    from { transform: scale(.9); opacity: 0; }
+    to   { transform: scale(1);  opacity: 1; }
+  }
+  .version-card .vnum {
+    display: inline-block;
+    font-size: .8rem; font-weight: 800; letter-spacing: 1px;
+    color: #fff; background: #4fd1a5;
+    padding: 5px 14px; border-radius: 10px; margin-bottom: 14px;
+  }
+  .version-card h1 {
+    font-size: 1.35rem; color: #a2489c; margin-bottom: 12px;
+  }
+  .version-card ul {
+    text-align: left; font-size: .88rem; line-height: 1.8;
+    color: #6a5a78; margin: 0 auto 20px; padding-left: 24px;
+    list-style: none;
+  }
+  .version-card ul li::before {
+    content: '✓'; color: #4fd1a5; font-weight: 800; margin-right: 8px;
+    margin-left: -20px;
+  }
+  .version-card ul li.no::before { content: '✕'; color: #e06b8b; }
+  .version-card button {
+    width: 100%; padding: 14px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, #ff7ab8, #a06bff);
+    color: #fff; font-size: 1rem; font-weight: 800; font-family: inherit;
+    cursor: pointer; box-shadow: 0 10px 24px rgba(175, 100, 220, .4);
+  }
+
+  /* ---- Раскладка ---- */
+  .main {
+    display: grid;
+    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+    gap: 20px; align-items: start;
+  }
+  @media (max-width: 840px) {
+    .main { grid-template-columns: 1fr; }
+    .stage { position: static !important; }
+    .panel { max-height: none !important; overflow: visible !important; padding-right: 0 !important; }
+  }
+
+  .stage { position: sticky; top: 14px; display: flex; justify-content: center; }
+
+  #client {
+    width: 100%; max-width: 380px; height: auto;
+    display: block; border-radius: 28px;
+    filter: drop-shadow(0 20px 34px rgba(150, 110, 170, .28));
+    --hair: #a9744f; --lip: #cf8f86; --eyeSh: #e3c3ac;
+    --blush: #ffb0b8; --iris: #6b4423; --brow: #7a4a2b;
+    --dress: #e6e2f5; --skin: #ffd9c0;
+  }
+  #client .hair  { fill: var(--hair);  transition: fill .22s; }
+  #client .dress { fill: var(--dress); transition: fill .22s; }
+  #client .eyeSh { fill: var(--eyeSh); transition: fill .22s; }
+  #client .blush { fill: var(--blush); transition: fill .22s; }
+  #client .iris  { fill: var(--iris);  transition: fill .22s; }
+  #client .browL { stroke: var(--brow); transition: stroke .22s; }
+  #client .lipC  { fill: var(--lip);   transition: fill .22s; }
+  #client .skin  { fill: var(--skin);  transition: fill .22s; }
+  #client #blushG, #client #hlG, #client #powderG { transition: opacity .22s; }
+
+  .panel-wrap { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .act {
+    flex: 1 1 auto; padding: 11px 16px; border: none; border-radius: 14px;
+    font-family: inherit; font-size: .88rem; font-weight: 800; cursor: pointer;
+    color: #fff; background: linear-gradient(135deg, #ff7ab8, #a06bff);
+    box-shadow: 0 8px 20px rgba(175, 100, 220, .35);
+    transition: transform .12s, filter .2s; white-space: nowrap;
+  }
+  .act:hover { filter: brightness(1.07); }
+  .act:active { transform: translateY(2px) scale(.99); }
+  .act.ghost { background: #fff; color: #a2489c; box-shadow: 0 6px 16px rgba(180, 140, 200, .2); }
+
+  .panel {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px; max-height: 660px; overflow-y: auto;
+    padding-right: 6px; scrollbar-width: thin; scrollbar-color: #e3c8f0 transparent;
+  }
+  .panel::-webkit-scrollbar { width: 8px; }
+  .panel::-webkit-scrollbar-thumb { background: #e3c8f0; border-radius: 8px; }
+
+  .sec {
+    background: rgba(255, 255, 255, .88); border-radius: 18px;
+    padding: 12px 13px 13px; box-shadow: 0 5px 16px rgba(180, 140, 200, .14);
+  }
+  .sec-title {
+    font-size: .73rem; font-weight: 800; letter-spacing: .6px;
+    text-transform: uppercase; color: #9a6fb0; margin-bottom: 10px;
+  }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 7px; }
+  .sw {
+    width: 27px; height: 27px; border-radius: 50%; border: none;
+    cursor: pointer; background: var(--c);
+    box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .16), 0 2px 6px rgba(0, 0, 0, .12);
+    transition: transform .15s, box-shadow .15s; padding: 0;
+  }
+  .sw:hover { transform: scale(1.15); }
+  .sw:active { transform: scale(.92); }
+  .sw.sel {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ff7ab8, 0 4px 12px rgba(0, 0, 0, .18);
+  }
+  .sw.none {
+    background: #fff;
+    background-image: linear-gradient(45deg, transparent 44%, #e06b8b 44%, #e06b8b 56%, transparent 56%);
+    box-shadow: inset 0 0 0 2px #f0e6f5;
+  }
+  .bgsw {
+    border-radius: 10px; width: 32px; height: 32px;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .7), 0 2px 6px rgba(0, 0, 0, .12);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    padding: 7px 11px; border-radius: 11px; border: 2px solid transparent;
+    background: #fff; font-family: inherit; font-size: .76rem; font-weight: 700;
+    color: #7b6b88; cursor: pointer; box-shadow: 0 3px 8px rgba(0, 0, 0, .07);
+    transition: all .15s;
+  }
+  .chip:hover { transform: translateY(-1px); }
+  .chip.on {
+    border-color: #ff7ab8; color: #a2489c; background: #fff0f7;
+    box-shadow: 0 4px 12px rgba(255, 122, 184, .28);
+  }
+  .rng { width: 100%; margin-top: 4px; accent-color: #ff7ab8; cursor: pointer; }
+  .lbl {
+    display: flex; justify-content: space-between; font-size: .74rem;
+    font-weight: 700; color: #7b6b88; margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== ЯВНАЯ ТАБЛИЧКА ВЕРСИИ ========== -->
+<div class="version-popup" id="vPopup">
+  <div class="version-card">
+    <div class="vnum">ВЕРСИЯ 3.0</div>
+    <h1>Это НОВАЯ версия 💅</h1>
+    <ul>
+      <li>Пудра для лица — 16 тонов + матовость</li>
+      <li>Волосы — 26 цветов</li>
+      <li>Помада — 20 · Тени — 20 · Румяна — 14</li>
+      <li>Колье, цветок, фата</li>
+      <li class="no">Таймер — убран</li>
+      <li class="no">Уровни — убраны</li>
+      <li class="no">Очки и жизни — убраны</li>
+    </ul>
+    <button id="vOk">Понятно, начать!</button>
+  </div>
+</div>
+
+<div id="game">
+  <div class="hud">
+    <div class="brand">💅 Салон красоты</div>
+    <div class="vbadge">v3.0 · Свободный режим</div>
+  </div>
+
+  <div class="main">
+    <div class="stage">
+      <svg id="client" viewBox="0 0 320 440" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6f2"/><stop offset="1" stop-color="#e2dbff"/></linearGradient>
+          <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f7ee"/><stop offset="1" stop-color="#cfe6ff"/></linearGradient>
+          <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9d6"/><stop offset="1" stop-color="#fff6d9"/></linearGradient>
+          <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5dbff"/><stop offset="1" stop-color="#c9e4ff"/></linearGradient>
+          <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d3350"/><stop offset="1" stop-color="#6d4f7e"/></linearGradient>
+          <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3b8"/><stop offset="1" stop-color="#ffc8d6"/></linearGradient>
+          <linearGradient id="bg6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9e8ff"/><stop offset="1" stop-color="#e6f5ff"/></linearGradient>
+          <linearGradient id="bg7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd6e0"/><stop offset="1" stop-color="#fff0f7"/></linearGradient>
+          <linearGradient id="bg8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f2a44"/><stop offset="1" stop-color="#3d2b4f"/></linearGradient>
+          <linearGradient id="bg9" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d7f5e3"/><stop offset="1" stop-color="#f0fff7"/></linearGradient>
+          <radialGradient id="lipGrad" cx="50%" cy="35%" r="65%">
+            <stop offset="0" stop-color="#fff" stop-opacity=".35"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <rect id="bgRect" x="0" y="0" width="320" height="440" rx="28" fill="url(#bg0)"/>
+
+        <g id="accVeil">
+          <path d="M 160 90 C 60 100, 30 260, 40 440 L 280 440 C 290 260, 260 100, 160 90 Z" fill="#ffffff" opacity=".55"/>
+          <path d="M 160 90 C 70 110, 45 260, 55 440" fill="none" stroke="#ffffff" stroke-width="2" opacity=".8"/>
+          <path d="M 160 90 C 250 110, 275 260, 265 440" fill="none" stroke="#ffffff" stroke-width="2" opacity=".8"/>
+        </g>
+
+        <g id="hairBack">
+          <g class="hs" data-style="0"><path class="hair" d="M 160 66 C 88 66, 56 122, 62 194 C 66 254, 50 336, 42 430 L 278 430 C 270 336, 254 254, 258 194 C 264 122, 232 66, 160 66 Z"/></g>
+          <g class="hs" data-style="1"><path class="hair" d="M 160 68 C 90 68, 58 122, 62 194 C 64 234, 60 272, 56 302 C 94 316, 128 318, 160 314 C 192 318, 226 316, 264 302 C 260 272, 256 234, 258 194 C 262 122, 230 68, 160 68 Z"/></g>
+          <g class="hs" data-style="2"><circle class="hair" cx="160" cy="54" r="36"/><path class="hair" d="M 160 74 C 100 74, 66 126, 70 194 C 72 228, 68 254, 64 278 C 94 292, 128 294, 160 292 C 192 294, 226 292, 256 278 C 252 254, 248 228, 250 194 C 254 126, 220 74, 160 74 Z"/></g>
+          <g class="hs" data-style="3"><path class="hair" d="M 160 74 C 102 74, 68 126, 72 194 C 74 226, 70 248, 66 268 C 96 280, 128 282, 160 280 C 192 282, 224 280, 254 268 C 250 248, 246 226, 248 194 C 252 126, 218 74, 160 74 Z"/><path class="hair" d="M 240 148 C 284 142, 312 186, 306 244 C 302 296, 278 336, 250 352 C 280 314, 288 262, 274 222 C 264 190, 252 164, 232 154 Z"/></g>
+          <g class="hs" data-style="4"><path class="hair" d="M 160 72 C 102 72, 68 122, 72 190 C 74 232, 70 264, 66 296 C 98 310, 130 312, 160 310 C 190 312, 222 310, 254 296 C 250 264, 246 232, 248 190 C 252 122, 218 72, 160 72 Z"/><circle class="hair" cx="72" cy="148" r="32"/><circle class="hair" cx="60" cy="202" r="30"/><circle class="hair" cx="58" cy="256" r="28"/><circle class="hair" cx="66" cy="308" r="26"/><circle class="hair" cx="248" cy="148" r="32"/><circle class="hair" cx="260" cy="202" r="30"/><circle class="hair" cx="262" cy="256" r="28"/><circle class="hair" cx="254" cy="308" r="26"/></g>
+          <g class="hs" data-style="5"><path class="hair" d="M 160 72 C 100 72, 66 122, 70 194 C 72 240, 60 300, 44 360 C 70 350, 86 340, 100 326 C 100 360, 100 400, 96 430 L 224 430 C 220 400, 220 360, 220 326 C 234 340, 250 350, 276 360 C 260 300, 248 240, 250 194 C 254 122, 220 72, 160 72 Z"/></g>
+        </g>
+
+        <ellipse class="skin" cx="84" cy="200" rx="12" ry="17"/>
+        <ellipse class="skin" cx="236" cy="200" rx="12" ry="17"/>
+        <rect class="skin" x="141" y="250" width="38" height="86" rx="18"/>
+
+        <path class="dress" d="M 56 440 C 62 356, 106 322, 160 320 C 214 322, 258 356, 264 440 Z"/>
+        <path d="M 132 322 Q 160 354 188 322" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3" stroke-linecap="round"/>
+
+        <path class="skin" d="M 160 94 C 210 94, 238 132, 238 188 C 238 240, 202 278, 160 278 C 118 278, 82 240, 82 188 C 82 132, 110 94, 160 94 Z"/>
+
+        <g id="powderG">
+          <ellipse cx="160" cy="186" rx="76" ry="90" fill="#ffffff"/>
+          <ellipse cx="160" cy="186" rx="76" ry="90" fill="#fff6f0" opacity=".6"/>
+        </g>
+
+        <g id="blushG">
+          <ellipse class="blush" cx="112" cy="216" rx="20" ry="13"/>
+          <ellipse class="blush" cx="208" cy="216" rx="20" ry="13"/>
+          <ellipse class="blush" cx="160" cy="252" rx="12" ry="6" opacity=".55"/>
+        </g>
+
+        <g id="hlG">
+          <ellipse cx="112" cy="196" rx="14" ry="6.5" fill="#fff"/>
+          <ellipse cx="208" cy="196" rx="14" ry="6.5" fill="#fff"/>
+          <ellipse cx="160" cy="208" rx="4" ry="15" fill="#fff" opacity=".85"/>
+          <ellipse cx="160" cy="238" rx="7" ry="3" fill="#fff" opacity=".85"/>
+        </g>
+
+        <ellipse class="eyeSh" cx="124" cy="182" rx="27" ry="15"/>
+        <ellipse class="eyeSh" cx="196" cy="182" rx="27" ry="15"/>
+
+        <g>
+          <ellipse cx="124" cy="194" rx="20" ry="16" fill="#fffdfb"/>
+          <circle class="iris" cx="124" cy="195" r="13"/>
+          <circle cx="124" cy="195" r="6" fill="#2a2030"/>
+          <circle cx="119" cy="190" r="3.8" fill="#fff"/>
+          <circle cx="129.5" cy="200" r="2.3" fill="#fff" opacity=".75"/>
+          <path d="M 102 190 C 109 170, 139 170, 146 190" fill="none" stroke="#3b2f42" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M 104 185 L 96 179 M 101 191 L 92 188 M 100 196 L 90 195" stroke="#3b2f42" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="196" cy="194" rx="20" ry="16" fill="#fffdfb"/>
+          <circle class="iris" cx="196" cy="195" r="13"/>
+          <circle cx="196" cy="195" r="6" fill="#2a2030"/>
+          <circle cx="191" cy="190" r="3.8" fill="#fff"/>
+          <circle cx="201.5" cy="200" r="2.3" fill="#fff" opacity=".75"/>
+          <path d="M 174 190 C 181 170, 211 170, 218 190" fill="none" stroke="#3b2f42" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M 216 185 L 224 179 M 219 191 L 228 188 M 220 196 L 230 195" stroke="#3b2f42" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+
+        <path class="browL" d="M 100 160 Q 124 148 148 157" fill="none" stroke-width="4.6" stroke-linecap="round"/>
+        <path class="browL" d="M 172 157 Q 196 148 220 160" fill="none" stroke-width="4.6" stroke-linecap="round"/>
+
+        <path d="M 152 214 Q 160 224 168 214" fill="none" stroke="rgba(180,120,90,.45)" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="156" cy="218" rx="1.6" ry="1.1" fill="rgba(120,70,50,.35)"/>
+        <ellipse cx="164" cy="218" rx="1.6" ry="1.1" fill="rgba(120,70,50,.35)"/>
+
+        <path class="lipC" d="M 134 246 C 142 233, 153 235, 160 242 C 167 235, 178 233, 186 246 Z"/>
+        <path class="lipC" d="M 134 246 C 145 265, 175 265, 186 246 Z"/>
+        <path d="M 134 246 Q 160 252 186 246" fill="none" stroke="rgba(60,30,40,.32)" stroke-width="1.8" stroke-linecap="round"/>
+        <ellipse cx="160" cy="254" rx="10" ry="4.5" fill="url(#lipGrad)"/>
+
+        <g id="hairFront">
+          <g class="hs" data-style="0"><path class="hair" d="M 82 178 C 82 114, 116 70, 160 70 C 204 70, 238 114, 238 178 C 228 138, 206 110, 176 104 C 170 126, 146 142, 110 148 C 98 152, 88 164, 82 178 Z"/><path class="hair" d="M 84 180 C 76 220, 78 266, 88 302 C 94 264, 92 218, 100 190 Z"/><path class="hair" d="M 236 180 C 244 220, 242 266, 232 302 C 226 264, 228 218, 220 190 Z"/></g>
+          <g class="hs" data-style="1"><path class="hair" d="M 84 174 C 84 112, 118 70, 160 70 C 202 70, 236 112, 236 174 C 226 142, 198 122, 160 122 C 122 122, 94 142, 84 174 Z"/></g>
+          <g class="hs" data-style="2"><path class="hair" d="M 92 150 C 100 114, 128 90, 160 88 C 144 108, 116 126, 96 156 Z"/><path class="hair" d="M 228 150 C 220 114, 192 90, 160 88 C 176 108, 204 126, 224 156 Z"/></g>
+          <g class="hs" data-style="3"><path class="hair" d="M 84 176 C 86 110, 120 70, 160 70 C 200 70, 234 110, 234 176 C 224 140, 196 118, 164 116 C 150 136, 120 150, 84 176 Z"/></g>
+          <g class="hs" data-style="4"><path class="hair" d="M 86 158 C 86 104, 120 74, 160 74 C 200 74, 234 104, 234 158 C 218 132, 192 124, 160 124 C 128 124, 102 132, 86 158 Z"/><circle class="hair" cx="116" cy="120" r="25"/><circle class="hair" cx="160" cy="100" r="27"/><circle class="hair" cx="204" cy="120" r="25"/><circle class="hair" cx="92" cy="152" r="19"/><circle class="hair" cx="228" cy="152" r="19"/></g>
+          <g class="hs" data-style="5"><path class="hair" d="M 82 180 C 82 112, 118 70, 160 70 C 202 70, 238 112, 238 180 C 226 142, 200 118, 172 112 C 168 132, 146 148, 108 154 C 96 158, 88 168, 82 180 Z"/></g>
+        </g>
+
+        <g id="accEarrings">
+          <line x1="84" y1="216" x2="84" y2="232" stroke="#e8c46a" stroke-width="2.4"/>
+          <circle cx="84" cy="238" r="7" fill="#f5c542"/>
+          <circle cx="84" cy="238" r="3.2" fill="#fff3b8"/>
+          <line x1="236" y1="216" x2="236" y2="232" stroke="#e8c46a" stroke-width="2.4"/>
+          <circle cx="236" cy="238" r="7" fill="#f5c542"/>
+          <circle cx="236" cy="238" r="3.2" fill="#fff3b8"/>
+        </g>
+
+        <g id="accNecklace">
+          <path d="M 128 336 Q 160 372 192 336" fill="none" stroke="#f5c542" stroke-width="2.6"/>
+          <circle cx="160" cy="360" r="8" fill="#f5c542"/>
+          <circle cx="160" cy="360" r="4" fill="#fff3b8"/>
+          <circle cx="140" cy="352" r="3" fill="#ffe27a"/>
+          <circle cx="180" cy="352" r="3" fill="#ffe27a"/>
+        </g>
+
+        <g id="accBow">
+          <path d="M 240 96 L 268 82 L 268 114 Z" fill="#ff7ab8"/>
+          <path d="M 240 96 L 212 82 L 212 114 Z" fill="#ff7ab8"/>
+          <circle cx="240" cy="96" r="8" fill="#ff9ccb"/>
+        </g>
+
+        <g id="accTiara">
+          <path d="M 118 102 Q 160 66 202 102" fill="none" stroke="#f5c542" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="160" cy="80" r="6.5" fill="#ffe27a"/>
+          <circle cx="132" cy="94" r="4.8" fill="#ffe27a"/>
+          <circle cx="188" cy="94" r="4.8" fill="#ffe27a"/>
+          <path d="M 160 80 L 160 72 M 132 94 L 132 88 M 188 94 L 188 88" stroke="#f5c542" stroke-width="2" stroke-linecap="round"/>
+        </g>
+
+        <g id="accFlower">
+          <circle cx="98" cy="104" r="9" fill="#ff9ccb"/>
+          <circle cx="108" cy="98" r="8" fill="#ff7ab8"/>
+          <circle cx="110" cy="110" r="8" fill="#ff9ccb"/>
+          <circle cx="100" cy="116" r="8" fill="#ff7ab8"/>
+          <circle cx="90" cy="110" r="8" fill="#ff9ccb"/>
+          <circle cx="98" cy="104" r="4.5" fill="#fff3b8"/>
+        </g>
+
+        <g id="accGlasses">
+          <rect x="100" y="178" width="52" height="36" rx="15" fill="rgba(255,255,255,.22)" stroke="#3b2f42" stroke-width="3"/>
+          <rect x="168" y="178" width="52" height="36" rx="15" fill="rgba(255,255,255,.22)" stroke="#3b2f42" stroke-width="3"/>
+          <path d="M 152 194 L 168 194 M 100 190 L 84 186 M 220 190 L 236 186" fill="none" stroke="#3b2f42" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="panel-wrap">
+      <div class="actions">
+        <button class="act" id="randomBtn">🎲 Случайный образ</button>
+        <button class="act ghost" id="resetBtn">♻️ Сбросить</button>
+      </div>
+
+      <div class="panel">
+        <div class="sec"><div class="sec-title">💇‍♀️ Причёска</div><div class="chips" id="styleChips"></div></div>
+        <div class="sec"><div class="sec-title">🎨 Цвет волос · 26</div><div class="swatches" id="hairSw"></div></div>
+        <div class="sec"><div class="sec-title">👁️ Цвет глаз · 14</div><div class="swatches" id="irisSw"></div></div>
+        <div class="sec"><div class="sec-title">💜 Тени для век · 20</div><div class="swatches" id="shadowSw"></div></div>
+        <div class="sec"><div class="sec-title">💄 Помада · 20</div><div class="swatches" id="lipSw"></div></div>
+        <div class="sec">
+          <div class="sec-title">🧴 Пудра для лица · 16</div>
+          <div class="swatches" id="skinSw"></div>
+          <div class="lbl"><span>Матовость</span><span id="powderVal">0%</span></div>
+          <input type="range" id="powderRange" class="rng" min="0" max="100" value="0">
+        </div>
+        <div class="sec">
+          <div class="sec-title">🌸 Румяна · 14</div>
+          <div class="swatches" id="blushSw"></div>
+          <div class="lbl"><span>Интенсивность</span><span id="blushVal">45%</span></div>
+          <input type="range" id="blushRange" class="rng" min="0" max="100" value="45">
+        </div>
+        <div class="sec">
+          <div class="sec-title">✨ Хайлайтер</div>
+          <div class="lbl"><span>Сияние</span><span id="hlVal">40%</span></div>
+          <input type="range" id="hlRange" class="rng" min="0" max="100" value="40">
+        </div>
+        <div class="sec"><div class="sec-title">🤎 Брови · 10</div><div class="swatches" id="browSw"></div></div>
+        <div class="sec"><div class="sec-title">👗 Платье · 16</div><div class="swatches" id="dressSw"></div></div>
+        <div class="sec"><div class="sec-title">🖼️ Фон · 10</div><div class="swatches" id="bgSw"></div></div>
+        <div class="sec">
+          <div class="sec-title">💎 Аксессуары</div>
+          <div class="chips">
+            <button class="chip" data-acc="earrings">Серьги</button>
+            <button class="chip" data-acc="necklace">Колье</button>
+            <button class="chip" data-acc="bow">Бант</button>
+            <button class="chip" data-acc="tiara">Диадема</button>
+            <button class="chip" data-acc="flower">Цветок</button>
+            <button class="chip" data-acc="glasses">Очки</button>
+            <button class="chip" data-acc="veil">Фата</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ========== ПАЛИТРЫ ========== */
+  const HAIR = [
+    { n:'Платина',c:'#f2e6cf'},{n:'Снежный',c:'#faf5e8'},{n:'Блонд',c:'#f0d264'},{n:'Золотой',c:'#e8c34a'},
+    {n:'Медовый',c:'#d9a45b'},{n:'Карамель',c:'#c98d4a'},{n:'Русый',c:'#a9744f'},{n:'Орех',c:'#8a5a36'},
+    {n:'Каштан',c:'#7a4a2b'},{n:'Шоколад',c:'#4e2f22'},{n:'Тёмный',c:'#33201a'},{n:'Чёрный',c:'#241f26'},
+    {n:'Иссиня',c:'#1a1a24'},{n:'Пепельный',c:'#9aa0b5'},{n:'Серебро',c:'#c4c8d4'},{n:'Красный',c:'#c0392b'},
+    {n:'Бордо',c:'#8d1f4e'},{n:'Малина',c:'#e0338a'},{n:'Розовый',c:'#ff7ab8'},{n:'Пастель',c:'#ffb8d8'},
+    {n:'Сиреневый',c:'#a06bff'},{n:'Лаванда',c:'#c9b6ff'},{n:'Голубой',c:'#5cb8ff'},{n:'Мятный',c:'#4fd1a5'},
+    {n:'Изумруд',c:'#2e8b6f'},{n:'Бирюза',c:'#2fb3a8'}
+  ];
+  const LIP = [
+    {n:'Прозрачный',c:'#e8b8b8'},{n:'Нюд',c:'#cf8f86'},{n:'Пудровый',c:'#e0a3a8'},{n:'Персик',c:'#ffb38a'},
+    {n:'Коралл',c:'#ff6a4d'},{n:'Розовый',c:'#ff86ad'},{n:'Фуксия',c:'#e0338a'},{n:'Малина',c:'#b02a6b'},
+    {n:'Красный',c:'#d81b45'},{n:'Алый',c:'#e01530'},{n:'Бордовый',c:'#8d1f4e'},{n:'Вино',c:'#6b1535'},
+    {n:'Сиреневый',c:'#9b6bd6'},{n:'Лиловый',c:'#b58bff'},{n:'Ягодный',c:'#a82060'},{n:'Коричневый',c:'#8a4b3a'},
+    {n:'Карамель',c:'#c47a5a'},{n:'Терракот',c:'#b0503a'},{n:'Оранж',c:'#ff8a3d'},{n:'Тёмно-роз',c:'#c4457a'}
+  ];
+  const SHADOW = [
+    {n:'Без теней',c:'transparent'},{n:'Нюд',c:'#e3c3ac'},{n:'Беж',c:'#e8d0b8'},{n:'Пудровый',c:'#f0c8d4'},
+    {n:'Розовый',c:'#ffa8d4'},{n:'Фуксия',c:'#e05fa8'},{n:'Сиреневый',c:'#b18bff'},{n:'Лаванда',c:'#c9b6ff'},
+    {n:'Голубой',c:'#6ec6ff'},{n:'Небо',c:'#9cd6ff'},{n:'Бирюза',c:'#4fd1c5'},{n:'Мятный',c:'#6fe0a4'},
+    {n:'Изумруд',c:'#2f9e7a'},{n:'Золотой',c:'#f5c542'},{n:'Медный',c:'#d98150'},{n:'Бронза',c:'#b8863f'},
+    {n:'Терракот',c:'#c06a4a'},{n:'Смоки',c:'#6b5b78'},{n:'Серый',c:'#8a8a9a'},{n:'Чёрный',c:'#2f2a3a'}
+  ];
+  const SKIN = [
+    {n:'Фарфор',c:'#ffe8db'},{n:'Светлый',c:'#ffe0c9'},{n:'Тёплый',c:'#ffd9c0'},{n:'Персик',c:'#f9cfae'},
+    {n:'Бежевый',c:'#f0c19a'},{n:'Медовый',c:'#e5b088'},{n:'Золотистый',c:'#d69a72'},{n:'Карамель',c:'#c48a63'},
+    {n:'Загар',c:'#b07850'},{n:'Тёмный',c:'#9a6440'},{n:'Какао',c:'#855334'},{n:'Кофе',c:'#6e4228'},
+    {n:'Шоколад',c:'#5a351f'},{n:'Тёмный шок.',c:'#462918'},{n:'Эбен',c:'#341e10'},{n:'Оливковый',c:'#e0bb95'}
+  ];
+  const BLUSH = [
+    {n:'Без румян',c:'transparent'},{n:'Розовый',c:'#ffb0b8'},{n:'Светло-роз',c:'#ffd6e0'},{n:'Пудровый',c:'#f0c8c8'},
+    {n:'Персиковый',c:'#ffc2a1'},{n:'Коралл',c:'#ff9d8a'},{n:'Терракот',c:'#e0866b'},{n:'Лиловый',c:'#d9a8e0'},
+    {n:'Сиреневый',c:'#c4a8e0'},{n:'Малиновый',c:'#e07aa8'},{n:'Золотистый',c:'#f0cf9a'},{n:'Бронзовый',c:'#d9a86a'},
+    {n:'Свекольный',c:'#c96a7a'},{n:'Румянец',c:'#ff8a8a'}
+  ];
+  const IRIS = [
+    {n:'Карие',c:'#6b4423'},{n:'Тёмно-карие',c:'#3d2412'},{n:'Светло-карие',c:'#a0703e'},{n:'Зелёные',c:'#4e8f52'},
+    {n:'Изумруд',c:'#2f9e7a'},{n:'Серо-зелёные',c:'#6e8a7a'},{n:'Голубые',c:'#5aa9e6'},{n:'Небо',c:'#7cc4ff'},
+    {n:'Серые',c:'#8a9aa8'},{n:'Тёмно-серые',c:'#5a6470'},{n:'Янтарные',c:'#c98a2e'},{n:'Фиолетовые',c:'#8a6bd1'},
+    {n:'Бирюзовые',c:'#2fb3a8'},{n:'Розовые',c:'#e07aa8'}
+  ];
+  const BROW = [
+    {n:'Тёмные',c:'#3a2d3f'},{n:'Чёрные',c:'#241f26'},{n:'Коричневые',c:'#7a4a2b'},{n:'Каштан',c:'#5a3520'},
+    {n:'Русые',c:'#a9744f'},{n:'Светлые',c:'#d3b48f'},{n:'Пепельные',c:'#9a92a0'},{n:'Рыжие',c:'#c06a30'},
+    {n:'Розовые',c:'#ff7ab8'},{n:'Сиреневые',c:'#a06bff'}
+  ];
+  const DRESS = [
+    {n:'Лавандовый',c:'#e6e2f5'},{n:'Розовый',c:'#ffd6e0'},{n:'Фуксия',c:'#ff8ab8'},{n:'Жёлтый',c:'#ffe9b8'},
+    {n:'Золотой',c:'#f5c542'},{n:'Голубой',c:'#c9e8ff'},{n:'Небо',c:'#9cd6ff'},{n:'Мятный',c:'#d7f5e3'},
+    {n:'Изумруд',c:'#a8e8c8'},{n:'Сиреневый',c:'#f3d1ff'},{n:'Персик',c:'#ffc9b8'},{n:'Красный',c:'#e0505a'},
+    {n:'Бордо',c:'#8d1f4e'},{n:'Чёрный',c:'#2f2a33'},{n:'Белый',c:'#ffffff'},{n:'Серебро',c:'#d8dce8'}
+  ];
+  const BG = [
+    {id:'bg0',n:'Розовый закат',css:'linear-gradient(135deg,#ffe6f2,#e2dbff)'},
+    {id:'bg1',n:'Свежесть',css:'linear-gradient(135deg,#d9f7ee,#cfe6ff)'},
+    {id:'bg2',n:'Персик',css:'linear-gradient(135deg,#ffe9d6,#fff6d9)'},
+    {id:'bg3',n:'Лаванда',css:'linear-gradient(135deg,#e5dbff,#c9e4ff)'},
+    {id:'bg4',n:'Вечер',css:'linear-gradient(135deg,#3d3350,#6d4f7e)'},
+    {id:'bg5',n:'Золото',css:'linear-gradient(135deg,#ffe3b8,#ffc8d6)'},
+    {id:'bg6',n:'Небо',css:'linear-gradient(135deg,#c9e8ff,#e6f5ff)'},
+    {id:'bg7',n:'Облако',css:'linear-gradient(135deg,#ffd6e0,#fff0f7)'},
+    {id:'bg8',n:'Ночь',css:'linear-gradient(135deg,#1f2a44,#3d2b4f)'},
+    {id:'bg9',n:'Мята',css:'linear-gradient(135deg,#d7f5e3,#f0fff7)'}
+  ];
+  const STYLES = ['Длинные волны','Каре','Пучок','Хвост','Кудри','Каскад'];
+
+  /* ========== DOM ========== */
+  const $ = id => document.getElementById(id);
+  const svg = $('client'), bgRect = $('bgRect');
+  const blushG = $('blushG'), hlG = $('hlG'), powderG = $('powderG');
+  const styleChips = $('styleChips');
+  const hairSw = $('hairSw'), irisSw = $('irisSw'), shadowSw = $('shadowSw');
+  const lipSw = $('lipSw'), skinSw = $('skinSw'), blushSw = $('blushSw');
+  const browSw = $('browSw'), dressSw = $('dressSw'), bgSw = $('bgSw');
+  const blushRange = $('blushRange'), hlRange = $('hlRange'), powderRange = $('powderRange');
+  const blushVal = $('blushVal'), hlVal = $('hlVal'), powderVal = $('powderVal');
+  const vPopup = $('vPopup'), vOk = $('vOk');
+
+  /* ========== СОСТОЯНИЕ ========== */
+  const DEFAULTS = {
+    style:0, hair:6, lip:1, shadow:1, skin:2, blush:1, iris:0, brow:2, dress:0, bg:0,
+    blushInt:45, hlInt:40, powderInt:0,
+    acc:{earrings:false,necklace:false,bow:false,tiara:false,flower:false,glasses:false,veil:false}
+  };
+  const state = JSON.parse(JSON.stringify(DEFAULTS));
+  const rnd = n => Math.floor(Math.random() * n);
+
+  /* ========== ПОСТРОЕНИЕ ========== */
+  const GRIDS = [
+    ['hair',hairSw,HAIR],['lip',lipSw,LIP],['shadow',shadowSw,SHADOW],['skin',skinSw,SKIN],
+    ['blush',blushSw,BLUSH],['iris',irisSw,IRIS],['brow',browSw,BROW],['dress',dressSw,DRESS]
+  ];
+
+  function buildSwatches(el, list, key) {
+    el.innerHTML = '';
+    list.forEach((item, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sw' + (item.c === 'transparent' ? ' none' : '');
+      if (item.c !== 'transparent') b.style.setProperty('--c', item.c);
+      b.title = item.n; b.setAttribute('aria-label', item.n);
+      b.addEventListener('click', () => { state[key] = i; applyAll(); });
+      el.appendChild(b);
+    });
+  }
+
+  function buildBgSwatches() {
+    bgSw.innerHTML = '';
+    BG.forEach((item, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sw bgsw';
+      b.style.background = item.css;
+      b.title = item.n; b.setAttribute('aria-label', item.n);
+      b.addEventListener('click', () => { state.bg = i; applyAll(); });
+      bgSw.appendChild(b);
+    });
+  }
+
+  function buildStyleChips() {
+    styleChips.innerHTML = '';
+    STYLES.forEach((name, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = name;
+      b.addEventListener('click', () => { state.style = i; applyAll(); });
+      styleChips.appendChild(b);
+    });
+  }
+
+  /* ========== ПРИМЕНЕНИЕ ========== */
+  function applyAll() {
+    svg.style.setProperty('--hair', HAIR[state.hair].c);
+    svg.style.setProperty('--lip', LIP[state.lip].c);
+    svg.style.setProperty('--eyeSh', SHADOW[state.shadow].c);
+    svg.style.setProperty('--skin', SKIN[state.skin].c);
+    svg.style.setProperty('--blush', BLUSH[state.blush].c);
+    svg.style.setProperty('--iris', IRIS[state.iris].c);
+    svg.style.setProperty('--brow', BROW[state.brow].c);
+    svg.style.setProperty('--dress', DRESS[state.dress].c);
+
+    blushG.style.opacity = (state.blushInt / 100) * 0.9;
+    hlG.style.opacity = (state.hlInt / 100) * 0.85;
+    powderG.style.opacity = (state.powderInt / 100) * 0.42;
+
+    document.querySelectorAll('.hs').forEach(g => {
+      g.style.display = (+g.dataset.style === state.style) ? '' : 'none';
+    });
+
+    ['earrings','necklace','bow','tiara','flower','glasses','veil'].forEach(k => {
+      const el = $('acc' + k.charAt(0).toUpperCase() + k.slice(1));
+      if (el) el.style.display = state.acc[k] ? '' : 'none';
+    });
+
+    bgRect.setAttribute('fill', 'url(#' + BG[state.bg].id + ')');
+    syncUI();
+  }
+
+  function syncUI() {
+    GRIDS.forEach(([key, el]) => {
+      Array.from(el.children).forEach((c, i) => c.classList.toggle('sel', i === state[key]));
+    });
+    Array.from(styleChips.children).forEach((c, i) => c.classList.toggle('on', i === state.style));
+    Array.from(bgSw.children).forEach((c, i) => c.classList.toggle('on', i === state.bg));
+    document.querySelectorAll('[data-acc]').forEach(b => {
+      b.classList.toggle('on', !!state.acc[b.dataset.acc]);
+    });
+    blushRange.value = state.blushInt;
+    hlRange.value = state.hlInt;
+    powderRange.value = state.powderInt;
+    blushVal.textContent = state.blushInt + '%';
+    hlVal.textContent = state.hlInt + '%';
+    powderVal.textContent = state.powderInt + '%';
+  }
+
+  /* ========== ДЕЙСТВИЯ ========== */
+  function randomize() {
+    state.style = rnd(STYLES.length);
+    state.hair = rnd(HAIR.length);
+    state.lip = rnd(LIP.length);
+    state.shadow = rnd(SHADOW.length);
+    state.skin = rnd(SKIN.length);
+    state.blush = rnd(BLUSH.length);
+    state.iris = rnd(IRIS.length);
+    state.brow = rnd(BROW.length);
+    state.dress = rnd(DRESS.length);
+    state.bg = rnd(BG.length);
+    state.blushInt = 20 + rnd(70);
+    state.hlInt = 15 + rnd(70);
+    state.powderInt = rnd(70);
+    Object.keys(state.acc).forEach(k => { state.acc[k] = Math.random() < 0.28; });
+    applyAll();
+  }
+
+  function resetLook() {
+    Object.assign(state, JSON.parse(JSON.stringify(DEFAULTS)));
+    applyAll();
+  }
+
+  /* ========== ИНИЦИАЛИЗАЦИЯ ========== */
+  GRIDS.forEach(([k, el, list]) => buildSwatches(el, list, k));
+  buildBgSwatches();
+  buildStyleChips();
+
+  document.querySelectorAll('[data-acc]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.acc[b.dataset.acc] = !state.acc[b.dataset.acc];
+      applyAll();
+    });
+  });
+
+  blushRange.addEventListener('input', e => { state.blushInt = +e.target.value; applyAll(); });
+  hlRange.addEventListener('input', e => { state.hlInt = +e.target.value; applyAll(); });
+  powderRange.addEventListener('input', e => { state.powderInt = +e.target.value; applyAll(); });
+
+  $('randomBtn').addEventListener('click', randomize);
+  $('resetBtn').addEventListener('click', resetLook);
+
+  vOk.addEventListener('click', () => vPopup.classList.add('hide'));
+
+  applyAll();
+})();
+</script>
+</body>
+</html>
