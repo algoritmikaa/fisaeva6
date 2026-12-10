@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Салон красоты 💅</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    color: #4a3b52;
+    background: linear-gradient(160deg, #ffe6f2 0%, #ece4ff 45%, #ddf2ff 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  #game {
+    width: min(960px, 100%);
+    background: rgba(255, 255, 255, .72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, .8);
+    box-shadow: 0 24px 60px rgba(170, 110, 180, .25);
+    padding: 14px 16px 18px;
+  }
+
+  /* ---------- HUD ---------- */
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: .95rem;
+    font-weight: 600;
+    padding: 4px 6px 10px;
+  }
+  .hud-item {
+    background: rgba(255, 255, 255, .85);
+    border-radius: 14px;
+    padding: 7px 14px;
+    box-shadow: 0 4px 12px rgba(180, 140, 200, .18);
+    white-space: nowrap;
+  }
+  .hud-item b { color: #a2489c; font-size: 1.05rem; }
+  #lives { letter-spacing: 2px; font-size: 1.05rem; }
+
+  .timerbar {
+    height: 10px;
+    border-radius: 10px;
+    background: rgba(200, 180, 220, .35);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .timerfill {
+    height: 100%;
+    width: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #6fe0a4, #4fd1a5);
+    transition: width .1s linear, background .3s;
+  }
+
+  /* ---------- Layout ---------- */
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 720px) {
+    .main { grid-template-columns: 1fr; }
+    .stage svg { max-width: 190px !important; }
+  }
+
+  /* ---------- Stage ---------- */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bubble {
+    position: relative;
+    width: 100%;
+    background: #fff;
+    border-radius: 20px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 26px rgba(170, 130, 190, .22);
+    border: 2px solid #ffd9ee;
+    font-size: .9rem;
+    line-height: 1.45;
+    animation: bubbleIn .35s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 10px solid transparent;
+    border-top-color: #fff;
+    border-bottom: 0;
+    filter: drop-shadow(0 2px 0 #ffd9ee);
+  }
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: translateY(-8px) scale(.96); }
+    to   { opacity: 1; transform: none; }
+  }
+  .bubble-head {
+    font-weight: 800;
+    color: #b0489d;
+    margin-bottom: 6px;
+    font-size: .92rem;
+  }
+  .req {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+    font-weight: 600;
+  }
+  .req i {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(0, 0, 0, .07);
+  }
+
+  #client {
+    width: 100%;
+    max-width: 265px;
+    height: auto;
+    filter: drop-shadow(0 16px 22px rgba(150, 110, 170, .22));
+    transform-origin: 50% 100%;
+  }
+  #client.pop { animation: pop .45s cubic-bezier(.34, 1.56, .64, 1); }
+  @keyframes pop {
+    0%   { opacity: .2; transform: scale(.82) translateY(14px); }
+    100% { opacity: 1;  transform: scale(1) translateY(0); }
+  }
+  #client .hair, #client .lip, #client .eye { transition: fill .25s ease; }
+
+  /* ---------- Panel ---------- */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pal {
+    background: rgba(255, 255, 255, .8);
+    border-radius: 18px;
+    padding: 11px 13px;
+    box-shadow: 0 6px 18px rgba(180, 140, 200, .14);
+  }
+  .pal-title {
+    font-size: .82rem;
+    font-weight: 800;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    color: #9a6fb0;
+    margin-bottom: 9px;
+  }
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .sw {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: var(--c);
+    box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .15), 0 3px 8px rgba(0, 0, 0, .12);
+    transition: transform .15s, box-shadow .15s;
+    position: relative;
+  }
+  .sw:hover { transform: scale(1.1); }
+  .sw.sel {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--c), 0 4px 12px rgba(0, 0, 0, .18);
+  }
+  .sw:active { transform: scale(.94); }
+
+  .btn-done {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #ff7ab8, #a06bff);
+    color: #fff;
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: .5px;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 12px 26px rgba(175, 100, 220, .42);
+    transition: transform .12s, box-shadow .12s, filter .2s;
+  }
+  .btn-done:hover { filter: brightness(1.06); }
+  .btn-done:active { transform: translateY(2px) scale(.99); box-shadow: 0 6px 16px rgba(175, 100, 220, .4); }
+  .btn-done:disabled { opacity: .45; cursor: default; filter: grayscale(.4); }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(.7);
+    padding: 18px 32px;
+    border-radius: 22px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .35s cubic-bezier(.34, 1.56, .64, 1);
+    z-index: 60;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .toast.good { background: linear-gradient(135deg, #4fd1a5, #3aa8d8); box-shadow: 0 16px 40px rgba(60, 190, 170, .45); }
+  .toast.bad  { background: linear-gradient(135deg, #ff6b8a, #d64575); box-shadow: 0 16px 40px rgba(220, 80, 120, .45); }
+
+  /* ---------- Overlay ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(90, 60, 110, .38);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+    z-index: 100;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+
+  .card {
+    background: #fff;
+    border-radius: 28px;
+    padding: 34px 30px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 30px 70px rgba(120, 80, 150, .35);
+    transform: translateY(16px) scale(.96);
+    transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .overlay.show .card { transform: none; }
+
+  .logo { font-size: 3.2rem; margin-bottom: 4px; animation: float 2.6s ease-in-out infinite; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50%      { transform: translateY(-9px) rotate(4deg); }
+  }
+  .card h1 {
+    font-size: 1.65rem;
+    color: #a2489c;
+    margin-bottom: 12px;
+    letter-spacing: -.4px;
+  }
+  .card p {
+    font-size: .95rem;
+    line-height: 1.6;
+    color: #7b6b88;
+    margin-bottom: 22px;
+  }
+  .card p b { color: #a2489c; font-size: 1.15rem; }
+  #ovBtn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ff7ab8, #a06bff);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 12px 26px rgba(175, 100, 220, .42);
+    transition: transform .12s, filter .2s;
+  }
+  #ovBtn:hover { filter: brightness(1.07); }
+  #ovBtn:active { transform: translateY(2px) scale(.99); }
+</style>
+</head>
+<body>
+
+<div id="game">
+  <div class="hud">
+    <div class="hud-item">💰 <b id="score">0</b></div>
+    <div class="hud-item">⭐ Ур. <b id="level">1</b></div>
+    <div class="hud-item" id="lives">❤️❤️❤️</div>
+  </div>
+
+  <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
+
+  <div class="main">
+    <div class="stage">
+      <div class="bubble" id="bubble"></div>
+
+      <svg id="client" viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg">
+        <!-- волосы (задний слой) -->
+        <ellipse class="hair" cx="150" cy="160" rx="92" ry="102" fill="#a9744f"/>
+
+        <!-- шея -->
+        <rect x="132" y="222" width="36" height="62" rx="13" fill="#f2c3a6"/>
+
+        <!-- тело -->
+        <path d="M 58 360 Q 150 278 242 360 Z" fill="#e6e2f5"/>
+        <path d="M 128 302 Q 150 320 172 302" fill="none" stroke="#cfc7ea" stroke-width="3.5" stroke-linecap="round"/>
+
+        <!-- лицо -->
+        <ellipse cx="150" cy="175" rx="70" ry="82" fill="#ffd9c0"/>
+
+        <!-- румяна -->
+        <ellipse cx="107" cy="207" rx="14" ry="8" fill="#ffb0b8" opacity="0.5"/>
+        <ellipse cx="193" cy="207" rx="14" ry="8" fill="#ffb0b8" opacity="0.5"/>
+
+        <!-- тени -->
+        <ellipse class="eye" cx="120" cy="160" rx="17" ry="10" fill="#e3c3ac" opacity="0.92"/>
+        <ellipse class="eye" cx="180" cy="160" rx="17" ry="10" fill="#e3c3ac" opacity="0.92"/>
+
+        <!-- глаза -->
+        <ellipse cx="120" cy="171" rx="13" ry="11" fill="#ffffff"/>
+        <ellipse cx="180" cy="171" rx="13" ry="11" fill="#ffffff"/>
+        <circle cx="120" cy="172" r="6" fill="#4a3b52"/>
+        <circle cx="180" cy="172" r="6" fill="#4a3b52"/>
+        <circle cx="122.5" cy="169" r="2.2" fill="#ffffff"/>
+        <circle cx="182.5" cy="169" r="2.2" fill="#ffffff"/>
+
+        <!-- ресницы -->
+        <path d="M 105 161 Q 120 150 135 161" fill="none" stroke="#4a3b52" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M 165 161 Q 180 150 195 161" fill="none" stroke="#4a3b52" stroke-width="2.6" stroke-linecap="round"/>
+
+        <!-- нос -->
+        <path d="M 150 200 Q 144 214 152 217" fill="none" stroke="#e8a98a" stroke-width="2.6" stroke-linecap="round"/>
+
+        <!-- губы -->
+        <path class="lip" d="M 126 232 Q 138 220 150 229 Q 162 220 174 232 Q 162 249 150 249 Q 138 249 126 232 Z" fill="#cf8f86"/>
+
+        <!-- чёлка -->
+        <path class="hair" d="M 74 160 C 74 84 104 56 150 56 C 196 56 226 84 226 160 C 206 116 182 104 150 104 C 118 104 94 116 74 160 Z" fill="#a9744f"/>
+      </svg>
+    </div>
+
+    <div class="panel">
+      <div class="pal">
+        <div class="pal-title">💇‍♀️ Волосы</div>
+        <div class="swatches" id="hairSw"></div>
+      </div>
+      <div class="pal">
+        <div class="pal-title">💄 Помада</div>
+        <div class="swatches" id="lipSw"></div>
+      </div>
+      <div class="pal">
+        <div class="pal-title">👁️ Тени</div>
+        <div class="swatches" id="eyeSw"></div>
+      </div>
+      <button class="btn-done" id="doneBtn">Готово! ✨</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay show" id="overlay">
+  <div class="card">
+    <div class="logo">💅</div>
+    <h1 id="ovTitle">Салон красоты</h1>
+    <p id="ovText">
+      Клиент приходит со своими пожеланиями.<br>
+      Подбери <b>волосы</b>, <b>помаду</b> и <b>тени</b>,<br>
+      и нажми «Готово!»<br><br>
+      ❤️ 3 жизни · ⏱ время на каждого клиента
+    </p>
+    <button id="ovBtn">Начать смену</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ====================== ПАЛИТРЫ ====================== */
+  const HAIR = [
+    { n: 'Блонд',     c: '#f0d264' },
+    { n: 'Русый',     c: '#a9744f' },
+    { n: 'Рыжий',     c: '#e2703a' },
+    { n: 'Чёрный',    c: '#2f2a33' },
+    { n: 'Розовый',   c: '#ff7ab8' },
+    { n: 'Голубой',   c: '#5cb8ff' },
+    { n: 'Сиреневый', c: '#a06bff' },
+    { n: 'Мятный',    c: '#4fd1a5' }
+  ];
+  const LIPS = [
+    { n: 'Нюд',        c: '#cf8f86' },
+    { n: 'Красный',    c: '#d81b45' },
+    { n: 'Розовый',    c: '#ff86ad' },
+    { n: 'Коралловый', c: '#ff6a4d' },
+    { n: 'Сиреневый',  c: '#9b6bd6' },
+    { n: 'Ягодный',    c: '#8d1f4e' }
+  ];
+  const EYES = [
+    { n: 'Нюд',       c: '#e3c3ac' },
+    { n: 'Голубой',   c: '#6ec6ff' },
+    { n: 'Зелёный',   c: '#6fe0a4' },
+    { n: 'Розовый',   c: '#ffa8d4' },
+    { n: 'Золотой',   c: '#f5c542' },
+    { n: 'Сиреневый', c: '#b18bff' }
+  ];
+
+  /* ====================== ЭЛЕМЕНТЫ ====================== */
+  const $ = (id) => document.getElementById(id);
+  const elScore    = $('score');
+  const elLevel    = $('level');
+  const elLives    = $('lives');
+  const elTimer    = $('timerFill');
+  const elBubble   = $('bubble');
+  const elClient   = $('client');
+  const elDone     = $('doneBtn');
+  const elToast    = $('toast');
+  const elOverlay  = $('overlay');
+  const elOvTitle  = $('ovTitle');
+  const elOvText   = $('ovText');
+  const elOvBtn    = $('ovBtn');
+
+  const hairSw = $('hairSw');
+  const lipSw  = $('lipSw');
+  const eyeSw  = $('eyeSw');
+
+  const rnd = (n) => Math.floor(Math.random() * n);
+
+  /* ====================== СОСТОЯНИЕ ====================== */
+  const state = {
+    score: 0,
+    level: 1,
+    lives: 3,
+    streak: 0,
+    hair: 1, lips: 0, eyes: 0,       // текущий образ
+    tHair: 4, tLips: 1, tEyes: 1,    // желаемый образ
+    time: 0, maxTime: 0,
+    running: false,
+    busy: false
+  };
+
+  /* ====================== СВАТЧИ ====================== */
+  function buildSwatches(container, list, key) {
+    container.innerHTML = '';
+    list.forEach((item, i) => {
+      const b = document.createElement('button');
+      b.className = 'sw';
+      b.type = 'button';
+      b.style.setProperty('--c', item.c);
+      b.title = item.n;
+      b.setAttribute('aria-label', item.n);
+      b.addEventListener('click', () => {
+        if (!state.running || state.busy) return;
+        state[key] = i;
+        render();
+      });
+      container.appendChild(b);
+    });
+  }
+
+  function syncSel(container, index) {
+    Array.from(container.children).forEach((b, i) => {
+      b.classList.toggle('sel', i === index);
+    });
+  }
+
+  /* ====================== ОТРИСОВКА ====================== */
+  function render() {
+    document.querySelectorAll('#client .hair').forEach(e => e.setAttribute('fill', HAIR[state.hair].c));
+    document.querySelectorAll('#client .lip').forEach(e => e.setAttribute('fill', LIPS[state.lips].c));
+    document.querySelectorAll('#client .eye').forEach(e => e.setAttribute('fill', EYES[state.eyes].c));
+
+    syncSel(hairSw, state.hair);
+    syncSel(lipSw, state.lips);
+    syncSel(eyeSw, state.eyes);
+  }
+
+  function renderRequest() {
+    const h = HAIR[state.tHair], l = LIPS[state.tLips], e = EYES[state.tEyes];
+    elBubble.innerHTML =
+      '<div class="bubble-head">Хочу образ мечты! ✨</div>' +
+      '<div class="req"><i style="background:' + h.c + '"></i>Волосы — «' + h.n + '»</div>' +
+      '<div class="req"><i style="background:' + l.c + '"></i>Помада — «' + l.n + '»</div>' +
+      '<div class="req"><i style="background:' + e.c + '"></i>Тени — «' + e.n + '»</div>';
+    elBubble.style.animation = 'none';
+    void elBubble.offsetWidth;
+    elBubble.style.animation = '';
+  }
+
+  function updateHUD() {
+    elScore.textContent = state.score;
+    elLevel.textContent = state.level;
+    elLives.textContent =
+      '❤️'.repeat(Math.max(0, state.lives)) +
+      '🖤'.repeat(Math.max(0, 3 - state.lives));
+  }
+
+  function updateTimer() {
+    const p = state.maxTime > 0 ? Math.max(0, state.time / state.maxTime) : 0;
+    elTimer.style.width = (p * 100).toFixed(1) + '%';
+    if (p > 0.5)      elTimer.style.background = 'linear-gradient(90deg,#6fe0a4,#4fd1a5)';
+    else if (p > 0.25) elTimer.style.background = 'linear-gradient(90deg,#ffd166,#ffab3d)';
+    else               elTimer.style.background = 'linear-gradient(90deg,#ff6b8a,#e03060)';
+  }
+
+  /* ====================== ТОСТ ====================== */
+  let toastTimer = null;
+  function showToast(text, kind) {
+    clearTimeout(toastTimer);
+    elToast.textContent = text;
+    elToast.className = 'toast show ' + kind;
+    toastTimer = setTimeout(() => { elToast.className = 'toast ' + kind; }, 1150);
+  }
+
+  /* ====================== ИГРОВОЙ ЦИКЛ ====================== */
+  let lastT = performance.now();
+
+  function loop(now) {
+    const dt = Math.min(0.12, (now - lastT) / 1000);
+    lastT = now;
+
+    if (state.running) {
+      state.time -= dt;
+      if (state.time <= 0) {
+        state.time = 0;
+        updateTimer();
+        timeOut();
+      } else {
+        updateTimer();
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* ====================== КЛИЕНТЫ ====================== */
+  function newClient() {
+    state.hair = rnd(HAIR.length);
+    state.lips = rnd(LIPS.length);
+    state.eyes = rnd(EYES.length);
+
+    // желаемый образ: минимум 2 отличия
+    let th, tl, te, diff;
+    do {
+      th = rnd(HAIR.length);
+      tl = rnd(LIPS.length);
+      te = rnd(EYES.length);
+      diff = (th !== state.hair ? 1 : 0) +
+             (tl !== state.lips ? 1 : 0) +
+             (te !== state.eyes ? 1 : 0);
+    } while (diff < 2);
+
+    state.tHair = th;
+    state.tLips = tl;
+    state.tEyes = te;
+
+    state.maxTime = Math.max(13, 32 - (state.level - 1) * 2);
+    state.time = state.maxTime;
+    state.running = true;
+    state.busy = false;
+
+    elDone.disabled = false;
+    render();
+    renderRequest();
+    updateTimer();
+
+    elClient.classList.remove('pop');
+    void elClient.offsetWidth;
+    elClient.classList.add('pop');
+  }
+
+  function timeOut() {
+    if (!state.running) return;
+    state.running = false;
+    state.busy = true;
+    state.lives--;
+    state.streak = 0;
+    updateHUD();
+    showToast('Клиент ушёл недовольным 😢', 'bad');
+
+    setTimeout(() => {
+      if (state.lives <= 0) {
+        gameOver();
+      } else {
+        newClient();
+      }
+    }, 1250);
+  }
+
+  function check() {
+    if (!state.running || state.busy) return;
+
+    state.running = false;
+    state.busy = true;
+    elDone.disabled = true;
+
+    let correct = 0;
+    if (state.hair === state.tHair) correct++;
+    if (state.lips === state.tLips) correct++;
+    if (state.eyes === state.tEyes) correct++;
+
+    if (correct === 3) {
+      const bonus = 100 + Math.round(state.time * 5) + state.level * 10;
+      state.score += bonus;
+      state.streak++;
+      if (state.streak % 3 === 0) state.level++;
+      updateHUD();
+      showToast('Идеально! +' + bonus + ' 💖', 'good');
+      setTimeout(newClient, 1150);
+    } else {
+      state.lives--;
+      state.streak = 0;
+      updateHUD();
+      showToast(
+        correct === 0 ? 'Совсем не то... 😖' : 'Только ' + correct + ' из 3 😕',
+        'bad'
+      );
+      setTimeout(() => {
+        if (state.lives <= 0) gameOver();
+        else newClient();
+      }, 1250);
+    }
+  }
+
+  /* ====================== КОНЕЦ ИГРЫ ====================== */
+  function gameOver() {
+    state.running = false;
+    state.busy = true;
+    elDone.disabled = true;
+
+    elOvTitle.textContent = 'Смена окончена!';
+    elOvText.innerHTML =
+      'Ваш заработок: <b>' + state.score + '</b> 💰<br>' +
+      'Достигнут уровень: <b>' + state.level + '</b> ⭐<br><br>' +
+      (state.score >= 1500 ? 'Вы — звезда бьюти-индустрии! 🌟' :
+       state.score >= 700  ? 'Отличная работа! 💖' :
+                             'Ещё потренируемся? 😊');
+    elOvBtn.textContent = 'Ещё раз';
+    elOverlay.classList.add('show');
+  }
+
+  /* ====================== СТАРТ ====================== */
+  function startGame() {
+    state.score = 0;
+    state.level = 1;
+    state.lives = 3;
+    state.streak = 0;
+    state.busy = false;
+    state.hair = 1; state.lips = 0; state.eyes = 0;
+
+    updateHUD();
+    elOverlay.classList.remove('show');
+    newClient();
+  }
+
+  /* ====================== ИНИЦИАЛИЗАЦИЯ ====================== */
+  buildSwatches(hairSw, HAIR, 'hair');
+  buildSwatches(lipSw,  LIPS, 'lips');
+  buildSwatches(eyeSw,  EYES, 'eyes');
+
+  render();
+  renderRequest();
+  updateHUD();
+  updateTimer();
+
+  elDone.addEventListener('click', check);
+  elOvBtn.addEventListener('click', startGame);
+
+  // горячие клавиши: Enter / Space — «Готово»
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Enter' || e.code === 'Space') {
+      if (elOverlay.classList.contains('show')) {
+        e.preventDefault();
+        startGame();
+      } else {
+        e.preventDefault();
+        check();
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
